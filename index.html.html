@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cal & Corrida" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="pwaManifest" rel="manifest" href="" />
+  <title>Calistenia &amp; Corrida</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --surface: #141922;
+      --surface-2: #1b2230;
+      --border: #2a3447;
+      --text: #eef3fa;
+      --muted: #97a5ba;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(79, 140, 255, 0.08), transparent 40%), var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-bottom: calc(104px + var(--safe-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Barra horizontal rolável para os filtros dos 5 blocos */
+    #blockFilters {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 5;
+      gap: 6px;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    #blockFilters::-webkit-scrollbar {
+      display: none;
+    }
+    #blockFilters button {
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .panel-2 {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
+      min-height: 44px;
+      outline: none;
+      scroll-margin-bottom: 140px;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 13px;
+      min-height: 44px;
+      font-size: 0.92rem;
+      touch-action: manipulation;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    button.active-tab {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    button.danger {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .thumb {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .thumb-empty {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      background: rgba(27, 34, 48, 0.55);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-align: center;
+      padding: 4px;
+      line-height: 1.15;
+    }
+
+    .preview-thumb {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .preview-empty {
+      width: 100%;
+      height: 120px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      background: rgba(27, 34, 48, 0.55);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .ios-header {
+      padding-top: calc(10px + var(--safe-top));
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      pointer-events: auto;
+      background: rgba(12, 15, 20, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 10px calc(6px + var(--safe-bottom));
+    }
+
+    .bottom-nav button {
+      min-height: 48px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      background: transparent;
+      border-color: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      pointer-events: auto;
+    }
+
+    .bottom-nav button.active-tab {
+      background: var(--accent-soft);
+      border-color: rgba(79, 140, 255, 0.45);
+      color: #ffffff;
+    }
+
+    /* Gaveta de edição em mobile (92dvh + barra de guardar fixa) */
+    @media (max-width: 1023px) {
+      .editor-drawer {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(8, 10, 14, 0.78);
+        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        pointer-events: auto;
+      }
+      .editor-drawer.closed {
+        display: none;
+        pointer-events: none;
+        z-index: -1;
+      }
+      .editor-sheet {
+        height: 92dvh;
+        max-height: 92dvh;
+        display: flex;
+        flex-direction: column;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        overflow: hidden;
+        position: relative;
+        z-index: 51;
+      }
+      .editor-scroll {
+        flex: 1;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 120px;
+      }
+      .editor-footer {
+        position: sticky;
+        bottom: 0;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 10px 14px calc(10px + var(--safe-bottom));
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast / Mensagens sem alert() -->
+  <div id="toast" class="fixed bottom-24 right-4 z-[80] hidden max-w-sm rounded-xl border border-blue-400/40 bg-[#131b2b] px-4 py-3 text-sm text-slate-100 shadow-xl"></div>
+
+  <!-- Cabeçalho -->
+  <header class="ios-header sticky top-0 z-20 border-b border-[var(--border)] bg-[#0c0f14]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pb-3">
+      <div class="flex items-center gap-2.5">
+        <div class="grid h-9 w-9 place-items-center rounded-xl bg-blue-500/20 text-blue-400 font-bold">CR</div>
+        <div>
+          <h1 class="text-base font-bold leading-tight">Calistenia &amp; Corrida</h1>
+          <p class="text-xs text-[var(--muted)]">Sem argolas · JSON editável · iPhone-first</p>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex flex-wrap gap-1.5" id="navTabsTop">
+        <button data-tab="catalog" class="active-tab">Blocos &amp; Edição</button>
+        <button data-tab="session">Registar Sessão</button>
+        <button data-tab="history">Histórico &amp; Performance</button>
+        <button data-tab="backup">JSON / Backup</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-4">
+    <!-- Guia discreto de instalação e publicação no iPhone -->
+    <div id="iosInstallBanner" class="panel-2 mb-4 hidden px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5">
+      <div class="space-y-0.5 text-slate-200">
+        <strong class="text-blue-300">iPhone / Safari:</strong>
+        <span>Para usar como app, publica num host HTTPS (GitHub Pages / Netlify) e toca em <strong>Partilhar → Adicionar ao Ecrã Principal</strong>.</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="openBackupFromBannerBtn" class="px-2.5 py-1.5 text-xs min-h-[36px]">Backup JSON</button>
+        <button type="button" id="dismissIosBannerBtn" class="px-2.5 py-1.5 text-xs min-h-[36px]" aria-label="Dispensar aviso">×</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: BLOCOS & EDIÇÃO -->
+    <section id="tab-catalog" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="blockFilters" role="tablist" aria-label="Filtros de blocos"></div>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto relative z-10">
+          <input id="searchInput" type="search" placeholder="Pesquisar nome, tag, nível..." class="sm:w-64" />
+          <button class="primary" id="addItemBtn" type="button">+ Novo item</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Grelha de cartões -->
+        <div class="lg:col-span-7 xl:col-span-8">
+          <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Editor lateral / gaveta mobile -->
+        <aside id="editorDrawer" class="editor-drawer closed lg:block lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24">
+          <div class="panel editor-sheet p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3 shrink-0">
+              <div>
+                <h2 id="editorTitle" class="text-sm font-bold">Seleciona um item para editar</h2>
+                <p id="editorIdLabel" class="text-xs text-[var(--muted)]">ID estável preservado no histórico</p>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="moveUpBtn" class="px-2.5 py-1.5 text-xs" title="Subir ordem">↑</button>
+                <button id="moveDownBtn" class="px-2.5 py-1.5 text-xs" title="Descer ordem">↓</button>
+                <button id="deleteItemBtn" class="danger px-2.5 py-1.5 text-xs" title="Apagar item">Apagar</button>
+                <button id="closeDrawerBtn" class="lg:hidden px-2.5 py-1.5 text-xs" type="button">Fechar</button>
+              </div>
+            </div>
+
+            <div class="editor-scroll space-y-3">
+              <div id="editorEmpty" class="py-10 text-center text-sm text-[var(--muted)]">
+                Clica num cartão à esquerda para editar nome, descrição ampliada, degraus ou imagem manual.
+              </div>
+
+              <form id="editorForm" class="hidden space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label class="text-xs text-[var(--muted)] space-y-1">
+                    <span>Nome</span>
+                    <input id="f_name" required />
+                  </label>
+                  <label class="text-xs text-[var(--muted)] space-y-1">
+                    <span>Bloco</span>
+                    <select id="f_block"></select>
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <label class="text-xs text-[var(--muted)] space-y-1">
+                    <span>Grupo / Família</span>
+                    <input id="f_group" />
+                  </label>
+                  <label class="text-xs text-[var(--muted)] space-y-1">
+                    <span>Categoria</span>
+                    <input id="f_category" placeholder="static / dynamic..." />
+                  </label>
+                  <label class="text-xs text-[var(--muted)] space-y-1">
+                    <span>Foco</span>
+                    <input id="f_focus" placeholder="técnica / força..." />
+                  </label>
+                </div>
+
+                <label class="text-xs text-[var(--muted)] space-y-1 block">
+                  <span>Tags leves (separadas por vírgula)</span>
+                  <input id="f_tags" placeholder="barra, pré-treino, corrida..." />
+                </label>
+
+                <label class="text-xs text-[var(--muted)] space-y-1 block">
+                  <span>Descrição ampliada / Cues técnicos</span>
+                  <textarea id="f_description" placeholder="Alinhamento, respiração, erros a evitar..."></textarea>
+                </label>
+
+                <label class="text-xs text-[var(--muted)] space-y-1 block">
+                  <span>Degraus / Níveis (um por linha)</span>
+                  <textarea id="f_levels" class="min-h-[84px]" placeholder="Tuck&#10;Straddle&#10;Full"></textarea>
+                </label>
+
+                <label class="text-xs text-[var(--muted)] space-y-1 block">
+                  <span>Notas pessoais</span>
+                  <input id="f_notes" placeholder="Ex.: sem argolas, entrada vertical..." />
+                </label>
+
+                <div class="panel-2 p-3 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-200">Imagem manual</span>
+                    <button id="clearMediaBtn" type="button" class="danger px-2.5 py-1 text-xs">Remover imagem</button>
+                  </div>
+                  <div id="previewWrap"></div>
+                  <label class="text-xs text-[var(--muted)] space-y-1 block">
+                    <span>Upload local (guardado no IndexedDB)</span>
+                    <input id="f_file" type="file" accept="image/*" />
+                  </label>
+                  <label class="text-xs text-[var(--muted)] space-y-1 block">
+                    <span>Ou URL externo</span>
+                    <input id="f_media_src" placeholder="https://..." />
+                  </label>
+                  <label class="text-xs text-[var(--muted)] space-y-1 block">
+                    <span>Legenda / Ângulo</span>
+                    <input id="f_media_caption" placeholder="Ex.: pico da transição sobre a barra" />
+                  </label>
+                </div>
+
+                <div class="editor-footer hidden lg:flex justify-end gap-2">
+                  <button type="submit" class="primary w-full sm:w-auto">Guardar alterações</button>
+                </div>
+              </form>
+            </div>
+
+            <div id="mobileSaveBar" class="editor-footer lg:hidden hidden">
+              <button type="button" id="mobileSaveItemBtn" class="primary w-full">Guardar alterações</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: REGISTAR SESSÃO -->
+    <section id="tab-session" class="hidden space-y-4">
+      <!-- Modo treino rápido: cronómetro de descanso -->
+      <div class="panel p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-[var(--muted)]">Descanso rápido</div>
+          <div id="restTimerDisplay" class="text-2xl font-bold tabular-nums">00:00</div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="text-xs px-3" data-rest="60">60s</button>
+          <button type="button" class="text-xs px-3" data-rest="90">90s</button>
+          <button type="button" class="text-xs px-3" data-rest="120">120s</button>
+          <button type="button" class="danger text-xs px-3" id="restResetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 panel p-4 space-y-4">
+          <h2 class="text-base font-bold">Nova sessão híbrida</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <label class="sm:col-span-4 text-xs text-[var(--muted)] space-y-1">
+              <span>Data</span>
+              <input type="date" id="s_date" />
+            </label>
+            <label class="sm:col-span-5 text-xs text-[var(--muted)] space-y-1">
+              <span>Título</span>
+              <input id="s_title" placeholder="Ex.: Barra + 6 km ritmo leve" />
+            </label>
+            <label class="sm:col-span-3 text-xs text-[var(--muted)] space-y-1">
+              <span>RPE (1–10)</span>
+              <input type="number" id="s_rpe" min="1" max="10" value="7" />
+            </label>
+          </div>
+
+          <label class="text-xs text-[var(--muted)] space-y-1 block">
+            <span>Notas gerais da sessão</span>
+            <textarea id="s_notes" class="min-h-[68px]" placeholder="Sensações, fadiga, condições..."></textarea>
+          </label>
+
+          <div class="panel-2 p-3.5 space-y-3">
+            <h3 class="text-sm font-semibold">Entrada de Calistenia / Bloco</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="text-xs text-[var(--muted)] space-y-1">
+                <span>Item do catálogo</span>
+                <select id="c_item"></select>
+              </label>
+              <label class="text-xs text-[var(--muted)] space-y-1">
+                <span>Nível / Degrau (snapshot)</span>
+                <input id="c_level" placeholder="Opcional" />
+              </label>
+            </div>
+            <div id="c_setsBuilder" class="space-y-2"></div>
+            <div class="flex flex-wrap justify-between gap-2">
+              <button type="button" id="addSetRowBtn" class="text-xs">+ Adicionar série</button>
+              <button type="button" id="addCalEntryBtn" class="primary text-xs">Adicionar ao rascunho</button>
+            </div>
+          </div>
+
+          <div class="panel-2 p-3.5 space-y-3">
+            <h3 class="text-sm font-semibold">Entrada de Corrida</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="text-xs text-[var(--muted)] space-y-1 sm:col-span-2">
+                <span>Ligar a bloco (opcional)</span>
+                <select id="r_item"></select>
+              </label>
+              <label class="text-xs text-[var(--muted)] space-y-1">
+                <span>Distância (km)</span>
+                <input type="number" step="0.01" min="0" id="r_dist" placeholder="6.5" />
+              </label>
+              <label class="text-xs text-[var(--muted)] space-y-1">
+                <span>Duração (min)</span>
+                <input type="number" step="0.1" min="0" id="r_min" placeholder="35.5" />
+              </label>
+              <label class="text-xs text-[var(--muted)] space-y-1">
+                <span>Subida (m)</span>
+                <input type="number" min="0" id="r_elev" placeholder="85" />
+              </label>
+              <label class="text-xs text-[var(--muted)] space-y-1">
+                <span>FC média (bpm)</span>
+                <input type="number" min="0" id="r_hr" placeholder="154" />
+              </label>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="r_pacePreview" class="text-xs text-[var(--muted)]">Ritmo médio: —</span>
+              <button type="button" id="addRunEntryBtn" class="primary text-xs">Adicionar corrida</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 panel p-4 space-y-3 lg:sticky lg:top-20">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold">Rascunho da sessão</h2>
+            <button type="button" id="saveSessionBtn" class="primary">Guardar sessão</button>
+          </div>
+          <div id="draftEntries" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTÓRICO & PERFORMANCE -->
+    <section id="tab-history" class="hidden space-y-4">
+      <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="panel p-4 space-y-2">
+          <h2 class="text-sm font-bold">Volume de Calistenia por sessão (Reps)</h2>
+          <div id="chartRepsWrap" class="w-full overflow-x-auto"></div>
+        </div>
+        <div class="panel p-4 space-y-2">
+          <h2 class="text-sm font-bold">Quilometragem de Corrida por sessão (km)</h2>
+          <div id="chartRunWrap" class="w-full overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <div class="panel p-4 space-y-3">
+        <h2 class="text-base font-bold">Sessões guardadas</h2>
+        <div id="historyList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: JSON / BACKUP -->
+    <section id="tab-backup" class="hidden">
+      <div class="panel p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">JSON / Backup</h2>
+            <p class="text-xs text-[var(--muted)]">Exporta ou importa o estado completo. Imagens por upload ficam no IndexedDB.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="exportJsonBtn" type="button">Exportar JSON</button>
+            <button id="importJsonBtn" type="button" class="primary">Importar JSON</button>
+            <button id="resetDefaultBtn" type="button" class="danger">Reset padrão (mantém sessões)</button>
+          </div>
+        </div>
+        <textarea id="jsonBox" class="min-h-[380px] font-mono text-xs"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra de navegação inferior fixa para polegar -->
+  <nav class="bottom-nav md:hidden" id="navTabsBottom" aria-label="Navegação principal">
+    <div class="mx-auto grid max-w-md grid-cols-4 gap-1.5">
+      <button type="button" data-tab="catalog" class="active-tab">
+        <span>Blocos</span>
+      </button>
+      <button type="button" data-tab="session">
+        <span>Treino</span>
+      </button>
+      <button type="button" data-tab="history">
+        <span>Histórico</span>
+      </button>
+      <button type="button" data-tab="backup">
+        <span>Backup</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "cal_run_hub_state_v2";
+    const DB_NAME = "cal_run_hub_media_db";
+    const DB_STORE = "images";
+    const IOS_BANNER_DISMISSED_KEY = "cal_run_ios_banner_dismissed_v1";
+
+    // Manifesto PWA inline e apple-touch-icon SVG (sem pedidos externos)
+    (function setupPwaMeta() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="#0c0f14"/><rect x="14" y="14" width="152" height="152" rx="30" fill="#141922" stroke="#4f8cff" stroke-width="4"/><text x="90" y="108" text-anchor="middle" fill="#eef3fa" font-family="system-ui,-apple-system,sans-serif" font-size="64" font-weight="700">CR</text></svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      const appleIcon = document.getElementById("appleTouchIcon");
+      if (appleIcon) appleIcon.href = iconUrl;
+
+      const manifest = {
+        name: "Calistenia & Corrida",
+        short_name: "Cal & Corrida",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0c0f14",
+        theme_color: "#0c0f14",
+        icons: [{ src: iconUrl, sizes: "180x180", type: "image/svg+xml", purpose: "any" }]
+      };
+      const manifestLink = document.getElementById("pwaManifest");
+      if (manifestLink) {
+        manifestLink.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+      }
+    })();
+
+    (function setupIosBanner() {
+      const ua = navigator.userAgent || "";
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+      const dismissed = localStorage.getItem(IOS_BANNER_DISMISSED_KEY) === "1";
+      const banner = document.getElementById("iosInstallBanner");
+      if (isIos && !isStandalone && !dismissed && banner) {
+        banner.classList.remove("hidden");
+      }
+      document.getElementById("dismissIosBannerBtn")?.addEventListener("click", () => {
+        localStorage.setItem(IOS_BANNER_DISMISSED_KEY, "1");
+        banner?.classList.add("hidden");
+      });
+      document.getElementById("openBackupFromBannerBtn")?.addEventListener("click", () => {
+        switchTab("backup");
+      });
+    })();
+
+    /**
+     * Catálogo inicial padrão (5 blocos fechados, sem argolas,
+     * sem degraus baseados apenas em pausa isométrica).
+     */
+    const DEFAULT_CATALOG = {
+      schema_version: "1.0",
+      rules: {
+        rings_allowed: false,
+        allow_custom_entries: true,
+        no_isometric_only_steps: true,
+        no_band_or_weight_as_same_move_step: true
+      },
+      blocks: {
+        upper_body: {
+          label: "Superiores",
+          items: [
+            { id: "ub-chest-tiger", block: "upper_body", category: "push", group: "Peito", name: "Flexão Tigre", order: 1, tags: ["barra", "força"], focus: "técnica", description: "Descida controlada com antebraço/cotovelo sem quebrar o alinhamento.", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "Sem argolas." },
+            { id: "ub-shoulders", block: "upper_body", category: "push", group: "Ombros", name: "Ombros", order: 2, tags: ["força"], focus: "volume", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "ub-triceps", block: "upper_body", category: "push", group: "Tríceps", name: "Tríceps", order: 3, tags: ["força"], focus: "volume", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "ub-scapular-ytw", block: "upper_body", category: "pull", group: "Costas", name: "Controlo Escapular e Y-T-W", order: 4, tags: ["pré-treino", "saúde"], focus: "técnica", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "ub-biceps", block: "upper_body", category: "pull", group: "Bíceps", name: "Bíceps", order: 5, tags: ["força"], focus: "volume", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "ub-forearms", block: "upper_body", category: "pull", group: "Antebraço", name: "Antebraço", order: 6, tags: ["pega"], focus: "volume", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" }
+          ]
+        },
+        lower_body: {
+          label: "Pernas",
+          items: [
+            { id: "lb-squat-quads", block: "lower_body", category: "family", group: "Agachamento / Quadríceps", name: "Agachamento / Quadríceps", order: 1, tags: ["força", "corrida"], focus: "força", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "lb-posterior-chain", block: "lower_body", category: "family", group: "Cadeia Posterior", name: "Isquiotibiais e Glúteos", order: 2, tags: ["força", "corrida"], focus: "força", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "Famílias fundidas." },
+            { id: "lb-abductors", block: "lower_body", category: "family", group: "Abdutores", name: "Abdutores", order: 3, tags: ["estabilidade", "corrida"], focus: "técnica", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "lb-adductors", block: "lower_body", category: "family", group: "Adutores", name: "Adutores", order: 4, tags: ["estabilidade"], focus: "técnica", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "lb-trx-stability", block: "lower_body", category: "family", group: "TRX / Estabilidade", name: "TRX / Estabilidade", order: 5, tags: ["estabilidade"], focus: "técnica", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "lb-calves-ankle", block: "lower_body", category: "family", group: "Gémeos / Tornozelo", name: "Gémeos / Tornozelo", order: 6, tags: ["corrida", "impacto"], focus: "resiliência", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" }
+          ]
+        },
+        street_workout: {
+          label: "Street Workout",
+          items: [
+            { id: "sw-handstand", block: "street_workout", category: "static", group: "Handstand", name: "Handstand", order: 1, tags: ["solo", "alinhamento"], focus: "técnica", description: "Sem push-ups. Parede, livre e transições de pega.", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Parede", "Livre", "Transições de pega"], notes: "" },
+            { id: "sw-back-lever", block: "street_workout", category: "static", group: "Back Lever", name: "Back Lever", order: 2, tags: ["barra"], focus: "força", description: "Skin the Cat já funciona como entrada em tuck.", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Tuck / Skin the Cat", "Wide", "Full", "Meio Hefesto"], notes: "Hefesto inteiro em dinâmicos." },
+            { id: "sw-flag", block: "street_workout", category: "static", group: "Flag", name: "Flag", order: 3, tags: ["barra"], focus: "técnica", description: "Entrada vertical -> descida controlada para tuck.", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Entrada vertical -> descida", "Tuck", "Straddle", "Full"], notes: "" },
+            { id: "sw-planche", block: "street_workout", category: "static", group: "Planche", name: "Planche", order: 4, tags: ["solo", "apoio"], focus: "força", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Tuck", "Advanced Tuck", "Straddle", "Full"], notes: "" },
+            { id: "sw-front-lever", block: "street_workout", category: "static", group: "Front Lever", name: "Front Lever", order: 5, tags: ["barra"], focus: "força", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Tuck", "Advanced Tuck", "One-Leg", "Straddle", "Full"], notes: "" },
+            { id: "sw-l-v-victorian", block: "street_workout", category: "static", group: "L-Sit / V-Sit / Victorian", name: "L-Sit / V-Sit / Victorian", order: 6, tags: ["barra", "apoio"], focus: "força", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["L-Sit", "V-Sit", "Victorian"], notes: "" },
+            { id: "sw-muscle-up", block: "street_workout", category: "dynamic", group: "Muscle-Up", name: "Muscle-Up", order: 7, tags: ["barra", "transição"], focus: "dinâmica", description: "Escada em inglês conforme combinado.", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Swing Muscle-Up", "Explosive Muscle-Up", "Static Muscle-Up", "L-Sit Muscle-Up", "Wide Muscle-Up"], notes: "" },
+            { id: "sw-press-handstand", block: "street_workout", category: "dynamic", group: "Transições", name: "Press to Handstand", order: 8, tags: ["solo", "press"], focus: "controlo", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "sw-press-planche", block: "street_workout", category: "dynamic", group: "Transições", name: "Press to Planche", order: 9, tags: ["solo", "press"], focus: "controlo", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "sw-planche-to-handstand", block: "street_workout", category: "dynamic", group: "Transições", name: "Transição Planche -> Handstand", order: 10, tags: ["solo", "transição"], focus: "controlo", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "sw-fl-eccentric", block: "street_workout", category: "dynamic", group: "Controlo", name: "Descida lenta na Front Lever", order: 11, tags: ["barra", "excêntrico"], focus: "controlo", description: "Controlo excêntrico sem virar degrau de pausa.", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Controlo excêntrico"], notes: "" },
+            { id: "sw-hefesto", block: "street_workout", category: "dynamic", group: "Transições", name: "Hefesto", order: 12, tags: ["barra", "transição"], focus: "dinâmica", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "Meio Hefesto fica no Back Lever." }
+          ]
+        },
+        core: {
+          label: "Tronco",
+          items: [
+            { id: "co-upper", block: "core", category: "zone", group: "Supra abdominal", name: "Supra abdominal", order: 1, tags: ["núcleo"], focus: "controlo", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "co-lower", block: "core", category: "zone", group: "Infra abdominal", name: "Infra abdominal", order: 2, tags: ["núcleo"], focus: "controlo", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "co-lateral", block: "core", category: "zone", group: "Laterais / Oblíquos", name: "Laterais / Oblíquos", order: 3, tags: ["anti-rotação"], focus: "estabilidade", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "co-lumbar", block: "core", category: "zone", group: "Lombar", name: "Lombar / Cadeia extensora", order: 4, tags: ["posterior"], focus: "estabilidade", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" }
+          ]
+        },
+        mobility: {
+          label: "Mobilidade / Alongamentos",
+          items: [
+            { id: "mo-rotator-cuff", block: "mobility", category: "joint", group: "Manguito rotador", name: "Manguito rotador", order: 1, tags: ["pré-treino", "ombro"], focus: "saúde", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "mo-shoulders-thoracic", block: "mobility", category: "joint", group: "Ombros e torácica", name: "Ombros e torácica", order: 2, tags: ["pré-treino", "barra"], focus: "amplitude", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "mo-hips-groin", block: "mobility", category: "joint", group: "Anca e virilha", name: "Anca e virilha", order: 3, tags: ["corrida", "amplitude"], focus: "amplitude", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "mo-posterior-running", block: "mobility", category: "joint", group: "Cadeia posterior e corrida", name: "Cadeia posterior e corrida", order: 4, tags: ["pós-treino", "corrida"], focus: "recuperação", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
+            { id: "mo-wrists-forearms", block: "mobility", category: "joint", group: "Punhos e antebraço", name: "Punhos e antebraço", order: 5, tags: ["pré-treino", "solo"], focus: "preparação", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" }
+          ]
+        }
+      }
+    };
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `fixed bottom-4 right-4 z-[80] max-w-sm rounded-xl border px-4 py-3 text-sm shadow-xl ${
+        isError
+          ? "border-red-400/50 bg-[#2b1418] text-red-100"
+          : "border-blue-400/40 bg-[#131b2b] text-slate-100"
+      }`;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    // IndexedDB para imagens locais
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(DB_STORE)) {
+            req.result.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveMediaBlob(key, file) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, "readwrite");
+        tx.objectStore(DB_STORE).put(file, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getMediaUrl(media) {
+      if (!media) return "";
+      if (media.idbKey) {
+        try {
+          const db = await openMediaDB();
+          const blob = await new Promise((resolve) => {
+            const tx = db.transaction(DB_STORE, "readonly");
+            const req = tx.objectStore(DB_STORE).get(media.idbKey);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+          if (blob) return URL.createObjectURL(blob);
+        } catch {}
+      }
+      return media.src || "";
+    }
+
+    async function deleteMediaKey(key) {
+      if (!key) return;
+      try {
+        const db = await openMediaDB();
+        db.transaction(DB_STORE, "readwrite").objectStore(DB_STORE).delete(key);
+      } catch {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.catalog && parsed.catalog.blocks) {
+            return {
+              catalog: parsed.catalog,
+              sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
+            };
+          }
+        }
+      } catch {}
+      return {
+        catalog: structuredClone(DEFAULT_CATALOG),
+        sessions: []
+      };
+    }
+
+    let state = loadState();
+    let activeBlock = "all";
+    let selectedItemId = null;
+    let draftEntries = [];
+    let setRows = [{ reps: 5, hold_sec: 0, notes: "" }];
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast("Erro ao guardar no localStorage: " + err.message, true);
+      }
+      syncJsonBox();
+    }
+
+    function syncJsonBox() {
+      const box = document.getElementById("jsonBox");
+      if (box) box.value = JSON.stringify(state, null, 2);
+    }
+
+    function allItems() {
+      const out = [];
+      for (const [blockKey, block] of Object.entries(state.catalog.blocks)) {
+        for (const item of block.items || []) {
+          out.push({ ...item, block: blockKey, _blockLabel: block.label });
+        }
+      }
+      return out.sort((a, b) => (a.order || 0) - (b.order || 0));
+    }
+
+    function findItemLocation(id) {
+      for (const [blockKey, block] of Object.entries(state.catalog.blocks)) {
+        const idx = (block.items || []).findIndex(i => i.id === id);
+        if (idx !== -1) return { blockKey, block, idx, item: block.items[idx] };
+      }
+      return null;
+    }
+
+    // Navegação por abas (topo + barra inferior)
+    function switchTab(tab) {
+      document.querySelectorAll("#navTabsTop button, #navTabsBottom button").forEach(b => {
+        b.classList.toggle("active-tab", b.dataset.tab === tab);
+      });
+      ["catalog", "session", "history", "backup"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      if (tab === "session") renderSessionSelects();
+      if (tab === "history") renderHistory();
+      if (tab === "backup") syncJsonBox();
+    }
+
+    document.getElementById("navTabsTop")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-tab]");
+      if (btn) switchTab(btn.dataset.tab);
+    });
+    document.getElementById("navTabsBottom")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-tab]");
+      if (btn) switchTab(btn.dataset.tab);
+    });
+
+    // Delegação fiável de clique para filtros de blocos no iOS Safari
+    document.getElementById("blockFilters")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-block]");
+      if (!btn) return;
+      activeBlock = btn.dataset.block;
+      renderCatalog();
+    });
+
+    // Catálogo
+    function renderBlockFilters() {
+      const wrap = document.getElementById("blockFilters");
+      const entries = [["all", "Todos"], ...Object.entries(state.catalog.blocks).map(([k, v]) => [k, v.label])];
+      wrap.innerHTML = entries.map(([k, label]) =>
+        `<button type="button" class="text-xs px-3 py-1.5 ${activeBlock === k ? "active-tab" : ""}" data-block="${k}">${escapeHtml(label)}</button>`
+      ).join("");
+    }
+
+    async function renderCatalog() {
+      renderBlockFilters();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const items = allItems().filter(it => {
+        if (activeBlock !== "all" && it.block !== activeBlock) return false;
+        if (!q) return true;
+        const hay = [
+          it.name, it.group, it.category, it.focus, it.description, it.notes,
+          ...(it.tags || []), ...(it.levels || [])
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      const grid = document.getElementById("cardsGrid");
+      if (!items.length) {
+        grid.innerHTML = `<div class="panel p-6 text-center text-sm text-[var(--muted)] col-span-full">Nenhum item encontrado.</div>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const it of items) {
+        const url = await getMediaUrl(it.media);
+        const card = document.createElement("article");
+        card.className = `panel p-3 flex flex-col gap-2 cursor-pointer transition ${it.id === selectedItemId ? "ring-2 ring-blue-400" : "hover:border-blue-400/60"}`;
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            ${url
+              ? `<img class="thumb" src="${escapeHtml(url)}" alt="${escapeHtml(it.name)}" onerror="this.style.display='none'" />`
+              : `<div class="thumb-empty">Sem foto</div>`
+            }
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-start justify-between gap-1.5">
+                <strong class="text-[0.9rem] leading-snug break-words">${escapeHtml(it.name)}</strong>
+                <span class="pill shrink-0">${escapeHtml(it._blockLabel)}</span>
+              </div>
+              ${(it.group || it.category) ? `<div class="text-xs text-[var(--muted)] truncate">${escapeHtml(it.group || "")}${it.category ? " · " + escapeHtml(it.category) : ""}</div>` : ""}
+              ${it.description ? `<p class="text-xs text-slate-300 line-clamp-2">${escapeHtml(it.description)}</p>` : ""}
+            </div>
+          </div>
+          ${it.levels?.length ? `<div class="flex flex-wrap gap-1">${it.levels.map(l => `<span class="pill">${escapeHtml(l)}</span>`).join("")}</div>` : ""}
+          ${it.tags?.length ? `<div class="flex flex-wrap gap-1.5">${it.tags.map(t => `<span class="text-[11px] text-blue-300">#${escapeHtml(t)}</span>`).join("")}</div>` : ""}
+        `;
+        card.onclick = () => selectItem(it.id, true);
+        frag.appendChild(card);
+      }
+      grid.innerHTML = "";
+      grid.appendChild(frag);
+    }
+
+    async function selectItem(id, openMobileDrawer = false) {
+      selectedItemId = id;
+      const loc = findItemLocation(id);
+      const form = document.getElementById("editorForm");
+      const empty = document.getElementById("editorEmpty");
+
+      if (!loc) {
+        form.classList.add("hidden");
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      form.classList.remove("hidden");
+      document.getElementById("editorTitle").textContent = `Editar: ${loc.item.name}`;
+      document.getElementById("editorIdLabel").textContent = `ID: ${loc.item.id}`;
+
+      const blockSel = document.getElementById("f_block");
+      blockSel.innerHTML = Object.entries(state.catalog.blocks)
+        .map(([k, v]) => `<option value="${k}">${escapeHtml(v.label)}</option>`)
+        .join("");
+      blockSel.value = loc.blockKey;
+
+      document.getElementById("f_name").value = loc.item.name || "";
+      document.getElementById("f_group").value = loc.item.group || "";
+      document.getElementById("f_category").value = loc.item.category || "";
+      document.getElementById("f_focus").value = loc.item.focus || "";
+      document.getElementById("f_tags").value = (loc.item.tags || []).join(", ");
+      document.getElementById("f_description").value = loc.item.description || "";
+      document.getElementById("f_levels").value = (loc.item.levels || []).join("\n");
+      document.getElementById("f_notes").value = loc.item.notes || "";
+      document.getElementById("f_media_src").value = loc.item.media?.src || "";
+      document.getElementById("f_media_caption").value = loc.item.media?.caption || "";
+      document.getElementById("f_file").value = "";
+
+      const url = await getMediaUrl(loc.item.media);
+      document.getElementById("previewWrap").innerHTML = url
+        ? `<img class="preview-thumb" src="${escapeHtml(url)}" alt="Pré-visualização" />`
+        : `<div class="preview-empty">Sem imagem associada</div>`;
+
+      if (openMobileDrawer) {
+        document.getElementById("editorDrawer").classList.remove("closed");
+        document.getElementById("mobileSaveBar")?.classList.remove("hidden");
+      }
+      renderCatalog();
+    }
+
+    document.getElementById("closeDrawerBtn").onclick = () => {
+      const drawer = document.getElementById("editorDrawer");
+      drawer.classList.add("closed");
+      drawer.style.pointerEvents = "none";
+      document.getElementById("mobileSaveBar")?.classList.add("hidden");
+    };
+
+    document.getElementById("editorDrawer")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) {
+        const drawer = e.currentTarget;
+        drawer.classList.add("closed");
+        drawer.style.pointerEvents = "none";
+        document.getElementById("mobileSaveBar")?.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("editorForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!selectedItemId) return;
+      const loc = findItemLocation(selectedItemId);
+      if (!loc) return;
+
+      const item = loc.item;
+      const newBlock = document.getElementById("f_block").value;
+
+      item.name = document.getElementById("f_name").value.trim() || item.name;
+      item.group = document.getElementById("f_group").value.trim();
+      item.category = document.getElementById("f_category").value.trim();
+      item.focus = document.getElementById("f_focus").value.trim();
+      item.tags = document.getElementById("f_tags").value.split(",").map(s => s.trim()).filter(Boolean);
+      item.description = document.getElementById("f_description").value;
+      item.levels = document.getElementById("f_levels").value.split("\n").map(s => s.trim()).filter(Boolean);
+      item.notes = document.getElementById("f_notes").value;
+
+      item.media = item.media || { type: "upload", idbKey: "", src: "", caption: "" };
+      item.media.src = document.getElementById("f_media_src").value.trim();
+      item.media.caption = document.getElementById("f_media_caption").value.trim();
+
+      const fileInput = document.getElementById("f_file");
+      if (fileInput.files && fileInput.files[0]) {
+        const key = item.media.idbKey || `img-${item.id}-${Date.now()}`;
+        try {
+          await saveMediaBlob(key, fileInput.files[0]);
+          item.media.idbKey = key;
+          item.media.type = "upload";
+        } catch {
+          showToast("Falha ao guardar imagem no IndexedDB.", true);
+        }
+      }
+
+      if (newBlock !== loc.blockKey) {
+        loc.block.items.splice(loc.idx, 1);
+        item.block = newBlock;
+        item.order = state.catalog.blocks[newBlock].items.length + 1;
+        state.catalog.blocks[newBlock].items.push(item);
+      }
+
+      persist();
+      await selectItem(item.id);
+      showToast("Alterações guardadas.");
+    });
+
+    document.getElementById("clearMediaBtn").onclick = async () => {
+      if (!selectedItemId) return;
+      const loc = findItemLocation(selectedItemId);
+      if (!loc) return;
+      await deleteMediaKey(loc.item.media?.idbKey);
+      loc.item.media = { type: "upload", idbKey: "", src: "", caption: "" };
+      persist();
+      await selectItem(loc.item.id);
+      showToast("Imagem removida.");
+    };
+
+    document.getElementById("addItemBtn").onclick = () => {
+      const targetBlock = activeBlock !== "all" ? activeBlock : "street_workout";
+      const list = state.catalog.blocks[targetBlock].items;
+      const newItem = {
+        id: `custom-${Date.now()}`,
+        block: targetBlock,
+        category: "custom",
+        group: "",
+        name: "Novo movimento",
+        order: list.length + 1,
+        tags: [],
+        focus: "",
+        description: "",
+        media: { type: "upload", idbKey: "", src: "", caption: "" },
+        levels: [],
+        notes: ""
+      };
+      list.push(newItem);
+      persist();
+      selectItem(newItem.id, true);
+      showToast("Novo item criado.");
+    };
+
+    document.getElementById("deleteItemBtn").onclick = async () => {
+      if (!selectedItemId) return;
+      const loc = findItemLocation(selectedItemId);
+      if (!loc) return;
+      await deleteMediaKey(loc.item.media?.idbKey);
+      loc.block.items.splice(loc.idx, 1);
+      selectedItemId = null;
+      document.getElementById("editorForm").classList.add("hidden");
+      document.getElementById("editorEmpty").classList.remove("hidden");
+      document.getElementById("editorTitle").textContent = "Seleciona um item para editar";
+      document.getElementById("editorIdLabel").textContent = "ID estável preservado no histórico";
+      document.getElementById("editorDrawer").classList.add("closed");
+      document.getElementById("mobileSaveBar")?.classList.add("hidden");
+      persist();
+      renderCatalog();
+      showToast("Item removido.");
+    };
+
+    // Cronómetro de descanso rápido (60s / 90s / 120s / reset)
+    let restRemaining = 0;
+    let restInterval = null;
+
+    function renderRestDisplay() {
+      const m = String(Math.floor(restRemaining / 60)).padStart(2, "0");
+      const s = String(restRemaining % 60).padStart(2, "0");
+      const el = document.getElementById("restTimerDisplay");
+      if (el) el.textContent = `${m}:${s}`;
+    }
+
+    function startRestTimer(seconds) {
+      clearInterval(restInterval);
+      restRemaining = seconds;
+      renderRestDisplay();
+      restInterval = setInterval(() => {
+        if (restRemaining <= 1) {
+          restRemaining = 0;
+          clearInterval(restInterval);
+          renderRestDisplay();
+          showToast("Descanso concluído.");
+          return;
+        }
+        restRemaining -= 1;
+        renderRestDisplay();
+      }, 1000);
+    }
+
+    document.querySelectorAll("[data-rest]").forEach(btn => {
+      btn.addEventListener("click", () => startRestTimer(Number(btn.dataset.rest) || 60));
+    });
+    document.getElementById("restResetBtn")?.addEventListener("click", () => {
+      clearInterval(restInterval);
+      restRemaining = 0;
+      renderRestDisplay();
+    });
+
+    function moveOrder(delta) {
+      if (!selectedItemId) return;
+      const loc = findItemLocation(selectedItemId);
+      if (!loc) return;
+      const list = loc.block.items.sort((a, b) => (a.order || 0) - (b.order || 0));
+      const idx = list.findIndex(i => i.id === loc.item.id);
+      const target = idx + delta;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      list.forEach((it, i) => { it.order = i + 1; });
+      persist();
+      renderCatalog();
+    }
+
+    document.getElementById("moveUpBtn").onclick = () => moveOrder(-1);
+    document.getElementById("moveDownBtn").onclick = () => moveOrder(1);
+    document.getElementById("searchInput").oninput = () => renderCatalog();
+
+    // Sessões híbridas
+    document.getElementById("s_date").value = new Date().toISOString().slice(0, 10);
+
+    function renderSetRows() {
+      const wrap = document.getElementById("c_setsBuilder");
+      wrap.innerHTML = setRows.map((row, i) => `
+        <div class="grid grid-cols-12 gap-2 items-center">
+          <input type="number" min="0" value="${row.reps}" placeholder="Reps" data-s-idx="${i}" data-field="reps" class="col-span-3" />
+          <input type="number" min="0" value="${row.hold_sec}" placeholder="Seg" data-s-idx="${i}" data-field="hold_sec" class="col-span-3" />
+          <input type="text" value="${escapeHtml(row.notes || "")}" placeholder="Nota série" data-s-idx="${i}" data-field="notes" class="col-span-4" />
+          <button type="button" class="danger col-span-2 text-xs px-2 py-2" data-rem-set="${i}">×</button>
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll("[data-s-idx]").forEach(input => {
+        input.oninput = () => {
+          const idx = Number(input.dataset.sIdx);
+          const field = input.dataset.field;
+          if (!setRows[idx]) return;
+          setRows[idx][field] = field === "notes" ? input.value : (Number(input.value) || 0);
+        };
+      });
+
+      wrap.querySelectorAll("[data-rem-set]").forEach(btn => {
+        btn.onclick = () => {
+          if (setRows.length <= 1) return;
+          setRows.splice(Number(btn.dataset.remSet), 1);
+          renderSetRows();
+        };
+      });
+    }
+
+    document.getElementById("addSetRowBtn").onclick = () => {
+      const last = setRows[setRows.length - 1] || { reps: 5, hold_sec: 0, notes: "" };
+      setRows.push({ ...last });
+      renderSetRows();
+    };
+
+    function updatePacePreview() {
+      const dist = Number(document.getElementById("r_dist").value) || 0;
+      const mins = Number(document.getElementById("r_min").value) || 0;
+      const el = document.getElementById("r_pacePreview");
+      if (dist > 0 && mins > 0) {
+        const secPerKm = Math.round((mins * 60) / dist);
+        const m = Math.floor(secPerKm / 60);
+        const s = String(secPerKm % 60).padStart(2, "0");
+        el.textContent = `Ritmo médio: ${m}:${s} min/km`;
+      } else {
+        el.textContent = "Ritmo médio: —";
+      }
+    }
+    document.getElementById("r_dist").oninput = updatePacePreview;
+    document.getElementById("r_min").oninput = updatePacePreview;
+
+    function renderSessionSelects() {
+      const items = allItems();
+      const opts = items.map(i => `<option value="${escapeHtml(i.id)}">${escapeHtml(i._blockLabel)} — ${escapeHtml(i.name)}</option>`).join("");
+      document.getElementById("c_item").innerHTML = opts;
+      document.getElementById("r_item").innerHTML = `<option value="">(Corrida livre)</option>` + opts;
+      renderSetRows();
+      renderDraft();
+    }
+
+    function renderDraft() {
+      const el = document.getElementById("draftEntries");
+      if (!draftEntries.length) {
+        el.innerHTML = `<p class="text-sm text-[var(--muted)]">Nenhuma entrada no rascunho.</p>`;
+        return;
+      }
+      el.innerHTML = draftEntries.map((e, idx) => {
+        if (e.kind === "running") {
+          const pace = e.run.avg_pace_sec_per_km || 0;
+          const paceStr = pace ? `${Math.floor(pace / 60)}:${String(pace % 60).padStart(2, "0")}/km` : "—";
+          return `
+            <div class="panel-2 p-3 flex items-start justify-between gap-2 text-xs">
+              <div>
+                <strong>Corrida</strong> · ${e.run.distance_km} km · ${(e.run.duration_sec / 60).toFixed(1)} min · ${paceStr}
+                <div class="text-[var(--muted)]">Bloco: ${escapeHtml(e.item_name_snapshot || "Livre")}</div>
+              </div>
+              <button type="button" class="danger px-2 py-1" onclick="removeDraft(${idx})">×</button>
+            </div>
+          `;
+        }
+        return `
+          <div class="panel-2 p-3 flex items-start justify-between gap-2 text-xs">
+            <div>
+              <strong>${escapeHtml(e.item_name_snapshot)}</strong> ${e.level_snapshot ? `<span class="pill">${escapeHtml(e.level_snapshot)}</span>` : ""}
+              <div class="text-[var(--muted)] mt-1">${e.sets.map(s => `${s.reps || 0} reps / ${s.hold_sec || 0}s`).join(" · ")}</div>
+            </div>
+            <button type="button" class="danger px-2 py-1" onclick="removeDraft(${idx})">×</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.removeDraft = (idx) => {
+      draftEntries.splice(idx, 1);
+      renderDraft();
+    };
+
+    document.getElementById("addCalEntryBtn").onclick = () => {
+      const id = document.getElementById("c_item").value;
+      const loc = findItemLocation(id);
+      if (!loc) return;
+      draftEntries.push({
+        entry_id: "ent-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        kind: "calisthenics",
+        item_id: id,
+        item_name_snapshot: loc.item.name,
+        block_snapshot: loc.blockKey,
+        level_snapshot: document.getElementById("c_level").value.trim(),
+        sets: structuredClone(setRows)
+      });
+      renderDraft();
+      showToast("Calistenia adicionada ao rascunho.");
+    };
+
+    document.getElementById("addRunEntryBtn").onclick = () => {
+      const id = document.getElementById("r_item").value;
+      const loc = id ? findItemLocation(id) : null;
+      const dist = Number(document.getElementById("r_dist").value) || 0;
+      const durSec = Math.round((Number(document.getElementById("r_min").value) || 0) * 60);
+      if (dist <= 0 || durSec <= 0) {
+        showToast("Indica distância e duração válidas.", true);
+        return;
+      }
+      draftEntries.push({
+        entry_id: "ent-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        kind: "running",
+        item_id: id || null,
+        item_name_snapshot: loc ? loc.item.name : "Corrida livre",
+        block_snapshot: loc ? loc.blockKey : null,
+        level_snapshot: "",
+        run: {
+          distance_km: dist,
+          duration_sec: durSec,
+          avg_pace_sec_per_km: Math.round(durSec / dist),
+          elevation_gain_m: Number(document.getElementById("r_elev").value) || 0,
+          avg_hr: Number(document.getElementById("r_hr").value) || 0
+        }
+      });
+      renderDraft();
+      showToast("Corrida adicionada ao rascunho.");
+    };
+
+    document.getElementById("saveSessionBtn").onclick = () => {
+      if (!draftEntries.length) {
+        showToast("Adiciona pelo menos uma entrada antes de guardar.", true);
+        return;
+      }
+      state.sessions.unshift({
+        session_id: "ses-" + Date.now(),
+        date: document.getElementById("s_date").value || new Date().toISOString().slice(0, 10),
+        title: document.getElementById("s_title").value.trim() || "Sessão",
+        rpe: Number(document.getElementById("s_rpe").value) || 7,
+        notes: document.getElementById("s_notes").value.trim(),
+        entries: structuredClone(draftEntries)
+      });
+      draftEntries = [];
+      document.getElementById("s_title").value = "";
+      document.getElementById("s_notes").value = "";
+      persist();
+      renderDraft();
+      showToast("Sessão guardada no histórico.");
+    };
+
+    // Gráficos SVG nativos
+    function renderBarSvg(containerId, labels, values, color, unit) {
+      const wrap = document.getElementById(containerId);
+      if (!values.length) {
+        wrap.innerHTML = `<p class="text-xs text-[var(--muted)] py-6 text-center">Sem dados ainda.</p>`;
+        return;
+      }
+      const maxVal = Math.max(...values, 1);
+      const barW = 36;
+      const gap = 16;
+      const width = Math.max(320, values.length * (barW + gap) + 40);
+      const height = 180;
+      const chartH = 126;
+
+      const bars = values.map((v, i) => {
+        const h = Math.round((v / maxVal) * chartH);
+        const x = 24 + i * (barW + gap);
+        const y = chartH - h + 16;
+        return `
+          <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${color}" opacity="0.88" />
+          <text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" fill="#eef3fa" font-size="10">${v}</text>
+          <text x="${x + barW / 2}" y="${height - 10}" text-anchor="middle" fill="#97a5ba" font-size="10">${escapeHtml(labels[i])}</text>
+        `;
+      }).join("");
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto" role="img" aria-label="Gráfico ${unit}">
+          <line x1="16" y1="${chartH + 16}" x2="${width - 10}" y2="${chartH + 16}" stroke="#2a3447" stroke-width="1" />
+          ${bars}
+        </svg>
+      `;
+    }
+
+    function renderHistory() {
+      let totalReps = 0, totalHold = 0, totalKm = 0;
+      for (const s of state.sessions) {
+        for (const e of s.entries || []) {
+          if (e.kind === "running") totalKm += Number(e.run?.distance_km || 0);
+          else for (const st of e.sets || []) {
+            totalReps += Number(st.reps || 0);
+            totalHold += Number(st.hold_sec || 0);
+          }
+        }
+      }
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="panel p-3.5"><div class="text-xs text-[var(--muted)]">Sessões</div><div class="text-2xl font-bold mt-1">${state.sessions.length}</div></div>
+        <div class="panel p-3.5"><div class="text-xs text-[var(--muted)]">Reps acumuladas</div><div class="text-2xl font-bold mt-1">${totalReps}</div></div>
+        <div class="panel p-3.5"><div class="text-xs text-[var(--muted)]">Tempo isométrico (s)</div><div class="text-2xl font-bold mt-1">${totalHold}</div></div>
+        <div class="panel p-3.5"><div class="text-xs text-[var(--muted)]">Km corrida</div><div class="text-2xl font-bold mt-1">${totalKm.toFixed(1)}</div></div>
+      `;
+
+      const recent = [...state.sessions].reverse().slice(-10);
+      const labels = recent.map(s => (s.date || "").slice(5));
+      const repsSeries = recent.map(s => (s.entries || []).reduce((acc, e) => acc + (e.sets || []).reduce((a, st) => a + (Number(st.reps) || 0), 0), 0));
+      const kmSeries = recent.map(s => Number((s.entries || []).reduce((acc, e) => acc + (e.kind === "running" ? (Number(e.run?.distance_km) || 0) : 0), 0).toFixed(1)));
+
+      renderBarSvg("chartRepsWrap", labels, repsSeries, "#4f8cff", "reps");
+      renderBarSvg("chartRunWrap", labels, kmSeries, "#22c55e", "km");
+
+      const list = document.getElementById("historyList");
+      if (!state.sessions.length) {
+        list.innerHTML = `<p class="text-sm text-[var(--muted)]">Ainda não há sessões guardadas.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.sessions.map(s => `
+        <article class="panel-2 p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <strong class="text-sm">${escapeHtml(s.date)} · ${escapeHtml(s.title)}</strong>
+              <span class="pill">RPE ${escapeHtml(s.rpe)}</span>
+            </div>
+            <button type="button" class="danger text-xs px-2.5 py-1" onclick="deleteSession('${escapeHtml(s.session_id)}')">Apagar</button>
+          </div>
+          ${s.notes ? `<p class="text-xs text-[var(--muted)]">${escapeHtml(s.notes)}</p>` : ""}
+          <div class="space-y-1 text-xs text-slate-300">
+            ${(s.entries || []).map(e => {
+              if (e.kind === "running") {
+                const p = e.run?.avg_pace_sec_per_km || 0;
+                const pStr = p ? `${Math.floor(p / 60)}:${String(p % 60).padStart(2, "0")}/km` : "—";
+                return `<div>Corrida: ${e.run?.distance_km || 0} km · ${((e.run?.duration_sec || 0) / 60).toFixed(1)} min · ritmo ${pStr} · +${e.run?.elevation_gain_m || 0}m</div>`;
+              }
+              return `<div>${escapeHtml(e.item_name_snapshot)}: ${(e.sets || []).map(st => `${st.reps || 0} reps / ${st.hold_sec || 0}s`).join(" · ")}</div>`;
+            }).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    window.deleteSession = (sessionId) => {
+      state.sessions = state.sessions.filter(s => s.session_id !== sessionId);
+      persist();
+      renderHistory();
+      showToast("Sessão removida.");
+    };
+
+    // Backup / JSON
+    document.getElementById("exportJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `calistenia-corrida-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast("JSON exportado.");
+    };
+
+    document.getElementById("importJsonBtn").onclick = () => {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonBox").value);
+        if (!parsed || !parsed.catalog || !parsed.catalog.blocks) {
+          throw new Error("Estrutura inválida (falta catalog.blocks)");
+        }
+        state = {
+          catalog: parsed.catalog,
+          sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
+        };
+        persist();
+        renderCatalog();
+        showToast("Estado importado com sucesso.");
+      } catch (err) {
+        showToast("JSON inválido: " + err.message, true);
+      }
+    };
+
+    document.getElementById("resetDefaultBtn").onclick = () => {
+      state.catalog = structuredClone(DEFAULT_CATALOG);
+      selectedItemId = null;
+      document.getElementById("editorForm").classList.add("hidden");
+      document.getElementById("editorEmpty").classList.remove("hidden");
+      persist();
+      renderCatalog();
+      showToast("Catálogo reposto para o padrão (sessões mantidas).");
+    };
+
+    // Inicialização
+    renderCatalog();
+    syncJsonBox();
+  </script>
+</body>
+</html>
