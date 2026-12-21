@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Cal & Corrida" />
   <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
-  <link id="pwaManifest" rel="manifest" href="" />
+  <link id="pwaManifest" rel="manifest" href="./manifest.json" />
   <title>Calistenia &amp; Corrida</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -701,21 +701,6 @@
       const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
       const appleIcon = document.getElementById("appleTouchIcon");
       if (appleIcon) appleIcon.href = iconUrl;
-      const manifest = {
-        id: "./",
-        name: "Calistenia & Corrida",
-        short_name: "Cal & Corrida",
-        start_url: "./",
-        scope: "./",
-        display: "standalone",
-        background_color: "#0c0f14",
-        theme_color: "#0c0f14",
-        icons: [{ src: iconUrl, sizes: "180x180", type: "image/svg+xml", purpose: "any" }]
-      };
-      const manifestLink = document.getElementById("pwaManifest");
-      if (manifestLink) {
-        manifestLink.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
-      }
     })();
 
     (function setupIosBanner() {
