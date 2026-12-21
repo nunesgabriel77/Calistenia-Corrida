@@ -8,9 +8,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Cal & Corrida" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
   <link id="pwaManifest" rel="manifest" href="./manifest.json" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" href="./logo.png" />
-  <link rel="icon" type="image/png" href="./logo.png" />
   <title>Calistenia &amp; Corrida</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -114,17 +113,6 @@
     button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
     button.active-tab { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
     button.danger { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
-    button.subtle-action {
-      min-height: 36px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      background: transparent;
-      color: var(--muted);
-    }
-    button.subtle-action.danger-subtle {
-      border-color: rgba(239, 68, 68, 0.25);
-      color: #f87171;
-    }
 
     .pill {
       display: inline-flex;
@@ -248,17 +236,16 @@
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
-        padding-bottom: calc(64px + var(--safe-bottom));
+        padding: calc(96px + var(--safe-top)) 10px calc(76px + var(--safe-bottom));
       }
       .editor-drawer.closed { display: none; pointer-events: none; z-index: -1; }
       .editor-sheet {
-        height: 86dvh;
-        max-height: 86dvh;
-        border-bottom-left-radius: 0;
-        border-bottom-right-radius: 0;
+        height: auto;
+        max-height: 100%;
+        border-radius: 18px;
       }
       .editor-scroll {
-        padding: 6px 4px 64px;
+        padding: 6px 4px 56px;
       }
       .editor-footer {
         position: sticky;
@@ -282,7 +269,6 @@
 <body>
   <div id="toast" class="fixed bottom-24 right-4 z-[95] hidden max-w-sm rounded-xl border border-blue-400/40 bg-[#131b2b] px-4 py-3 text-sm text-slate-100 shadow-xl"></div>
 
-  <!-- Pop-up de confirmação para evitar remoções acidentais -->
   <div id="deleteConfirmModal" class="fixed inset-0 z-[120] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
     <div class="panel w-full max-w-sm p-4 space-y-3 shadow-2xl">
       <h3 id="deleteConfirmTitle" class="text-base font-bold">Confirmar remoção</h3>
@@ -294,7 +280,6 @@
     </div>
   </div>
 
-  <!-- Modal: Adicionar exercício a ficha existente ou criar nova ficha -->
   <div id="addToPlanModal" class="fixed inset-0 z-[132] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="panel w-full max-w-md p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between gap-2">
@@ -326,7 +311,12 @@
   <header class="ios-header sticky top-0 z-20 border-b border-[var(--border)] bg-[#0c0f14]/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pb-3">
       <div class="flex items-center gap-2.5">
-        <img src="./logo.png" alt="Logo Calistenia & Corrida" class="h-9 w-9 rounded-xl object-cover border border-blue-400/20" />
+        <div class="grid h-9 w-9 place-items-center rounded-xl bg-blue-500/20 text-blue-400" aria-hidden="true">
+          <svg viewBox="0 0 36 36" class="h-6 w-6" fill="none">
+            <rect x="3" y="3" width="30" height="30" rx="8" stroke="currentColor" stroke-width="2.2" />
+            <path d="M9 24L16 12L21 20L27 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
         <h1 class="text-base font-bold leading-tight tracking-tight">Calistenia &amp; Corrida</h1>
       </div>
 
@@ -386,7 +376,7 @@
                 <button id="moveUpBtn" type="button" class="hidden px-2.5 py-1.5 text-xs" title="Subir ordem">↑</button>
                 <button id="moveDownBtn" type="button" class="hidden px-2.5 py-1.5 text-xs" title="Descer ordem">↓</button>
                 <button id="deleteItemBtn" type="button" class="hidden danger px-2.5 py-1.5 text-xs" title="Apagar">Apagar</button>
-                <button id="closeDrawerBtn" class="lg:hidden px-2.5 py-1.5 text-xs" type="button">Fechar</button>
+                <button id="closeDrawerBtn" class="lg:hidden px-3 py-1.5 text-xs font-semibold" type="button">Fechar</button>
               </div>
             </div>
 
@@ -528,7 +518,6 @@
     </section>
 
     <section id="tab-session" class="hidden space-y-4">
-      <!-- Fichas de Treino prontas -->
       <div class="panel p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -540,27 +529,22 @@
             <button type="button" id="addPlanBtn" class="primary shrink-0">+ Adicionar ficha</button>
           </div>
         </div>
-
         <div id="plansList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- Formulário de criar/editar ficha -->
       <div id="planEditorPanel" class="panel p-4 space-y-3 hidden">
         <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
           <h3 id="planEditorTitle" class="text-base font-bold">Nova ficha</h3>
           <button type="button" id="closePlanEditorBtn" class="text-xs">Cancelar</button>
         </div>
-
         <label class="text-xs text-[var(--muted)] space-y-1.5 block">
           <span>Nome da ficha</span>
           <input id="planNameInput" placeholder="Ex.: Superior A, Full Body, Força..." />
         </label>
-
         <label class="text-xs text-[var(--muted)] space-y-1.5 block">
           <span>Descrição</span>
           <textarea id="planDescInput" rows="2" placeholder="Objetivo, duração estimada, notas..."></textarea>
         </label>
-
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold text-slate-200">Exercícios da ficha</span>
@@ -568,13 +552,11 @@
           </div>
           <div id="planDraftItemsList" class="space-y-1.5"></div>
         </div>
-
         <div class="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
           <button type="button" id="savePlanBtn" class="primary text-xs">Guardar ficha</button>
         </div>
       </div>
 
-      <!-- Modal para escolher exercícios da ficha (Bloco → Grupo → Exercício) -->
       <div id="planExPickerModal" class="fixed inset-0 z-[130] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
         <div class="panel w-full max-w-md max-h-[82dvh] flex flex-col p-4 gap-3 shadow-2xl">
           <div class="flex items-center justify-between gap-2">
@@ -691,6 +673,13 @@
     const DB_NAME = "cal_run_hub_media_db";
     const DB_STORE = "images";
     const IOS_BANNER_DISMISSED_KEY = "cal_run_ios_banner_dismissed_v1";
+
+    (function setupPwaMeta() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="#0c0f14"/><rect x="14" y="14" width="152" height="152" rx="30" fill="#141922" stroke="#4f8cff" stroke-width="4"/><path d="M36 122L72 62L98 102L144 54" stroke="#eef3fa" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      const appleIcon = document.getElementById("appleTouchIcon");
+      if (appleIcon) appleIcon.href = iconUrl;
+    })();
 
     (function setupIosBanner() {
       const ua = navigator.userAgent || "";
@@ -863,7 +852,6 @@
     let selectedItemId = null;
     let editorMode = "view";
     let draftEntries = [];
-    let setRows = [{ reps: 5, hold_sec: 0, notes: "" }];
     let collapsedGroups = new Set();
     let pendingDeleteAction = null;
     let editingPlanId = null;
@@ -875,14 +863,8 @@
 
     function openDeleteConfirm(title, message, onConfirm) {
       const modal = document.getElementById("deleteConfirmModal");
-      const titleEl = document.getElementById("deleteConfirmTitle");
-      const msgEl = document.getElementById("deleteConfirmMessage");
-      if (!modal || !titleEl || !msgEl) {
-        if (typeof onConfirm === "function") onConfirm();
-        return;
-      }
-      titleEl.textContent = title;
-      msgEl.textContent = message;
+      document.getElementById("deleteConfirmTitle").textContent = title;
+      document.getElementById("deleteConfirmMessage").textContent = message;
       pendingDeleteAction = onConfirm;
       modal.classList.remove("hidden");
     }
@@ -1010,9 +992,7 @@
       ["catalog", "session", "running", "timer", "history"].forEach(t => {
         document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== tab);
       });
-      if (tab === "session") {
-        renderPlans();
-      }
+      if (tab === "session") renderPlans();
       if (tab === "history") renderHistory();
     }
 
@@ -1236,6 +1216,11 @@
       }
     }
 
+    document.getElementById("closeDrawerBtn")?.addEventListener("click", () => {
+      document.getElementById("editorDrawer")?.classList.add("closed");
+      document.getElementById("mobileSaveBar")?.classList.add("hidden");
+    });
+
     document.getElementById("openEditLayerBtn")?.addEventListener("click", () => { if (selectedItemId) selectItem(selectedItemId, true, "edit"); });
     document.getElementById("toggleViewMediaBtn")?.addEventListener("click", () => { document.getElementById("viewMediaPanel")?.classList.toggle("hidden"); });
     document.getElementById("toggleEditModeBtn")?.addEventListener("click", () => { if (selectedItemId) selectItem(selectedItemId, true, editorMode === "edit" ? "view" : "edit"); });
@@ -1254,6 +1239,196 @@
         block: loc.blockKey,
         _isProgression: loc.levelIndex !== null
       });
+    });
+
+    async function saveEditorForm() {
+      if (!selectedItemId) return;
+      const loc = findItemLocation(selectedItemId);
+      if (!loc) return;
+      const item = loc.item;
+      const newBlock = document.getElementById("f_block").value;
+      const nextName = document.getElementById("f_name").value.trim() || item.name;
+      const nextGroup = document.getElementById("f_group").value.trim();
+      const nextDifficulty = clampDifficulty(document.getElementById("f_difficulty").value);
+      const nextDescription = document.getElementById("f_description").value;
+      const nextNotes = document.getElementById("f_notes").value;
+      const nextSrc = document.getElementById("f_media_src").value.trim();
+      const nextCaption = document.getElementById("f_media_caption").value.trim();
+      const nextAuxSrc = document.getElementById("f_aux_src").value.trim();
+
+      const fileInput = document.getElementById("f_file");
+      const auxFileInput = document.getElementById("f_aux_file");
+
+      if (loc.levelIndex !== null && Array.isArray(item.levels) && item.levels[loc.levelIndex] !== undefined) {
+        item.levelDetails = Array.isArray(item.levelDetails) ? item.levelDetails : [];
+        const prev = item.levelDetails[loc.levelIndex] || {};
+        const media = { ...(prev.media || item.media || { type: "upload", idbKey: "", src: "", caption: "" }), src: nextSrc, caption: nextCaption };
+        const auxMedia = { ...(prev.auxMedia || item.auxMedia || { name: "", idbKey: "", src: "" }), src: nextAuxSrc };
+        if (fileInput?.files?.[0]) {
+          const key = `img-${item.id}-lvl-${loc.levelIndex}-${Date.now()}`;
+          await saveMediaBlob(key, fileInput.files[0]);
+          media.idbKey = key;
+          media.type = "upload";
+        }
+        if (auxFileInput?.files?.[0]) {
+          const key = `aux-${item.id}-lvl-${loc.levelIndex}-${Date.now()}`;
+          await saveMediaBlob(key, auxFileInput.files[0]);
+          auxMedia.idbKey = key;
+          auxMedia.name = auxFileInput.files[0].name;
+        }
+        item.levels[loc.levelIndex] = nextName;
+        item.levelDetails[loc.levelIndex] = { name: nextName, group: nextGroup, difficulty: nextDifficulty, description: nextDescription, notes: nextNotes, media, auxMedia };
+      } else {
+        item.name = nextName;
+        item.group = nextGroup;
+        item.difficulty = nextDifficulty;
+        item.description = nextDescription;
+        item.notes = nextNotes;
+        item.media = item.media || { type: "upload", idbKey: "", src: "", caption: "" };
+        item.media.src = nextSrc;
+        item.media.caption = nextCaption;
+        if (fileInput?.files?.[0]) {
+          const key = item.media.idbKey || `img-${item.id}-${Date.now()}`;
+          await saveMediaBlob(key, fileInput.files[0]);
+          item.media.idbKey = key;
+          item.media.type = "upload";
+        }
+        item.auxMedia = item.auxMedia || { name: "", idbKey: "", src: "" };
+        item.auxMedia.src = nextAuxSrc;
+        if (auxFileInput?.files?.[0]) {
+          const key = item.auxMedia.idbKey || `aux-${item.id}-${Date.now()}`;
+          await saveMediaBlob(key, auxFileInput.files[0]);
+          item.auxMedia.idbKey = key;
+          item.auxMedia.name = auxFileInput.files[0].name;
+        }
+      }
+
+      if (newBlock !== loc.blockKey && state.catalog.blocks[newBlock]) {
+        loc.block.items.splice(loc.idx, 1);
+        item.block = newBlock;
+        item.order = state.catalog.blocks[newBlock].items.length + 1;
+        state.catalog.blocks[newBlock].items.push(item);
+      }
+
+      persist();
+      await selectItem(selectedItemId, false, "view");
+      showToast("Alterações guardadas.");
+    }
+
+    document.getElementById("editorForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await saveEditorForm();
+    });
+    document.getElementById("mobileSaveItemBtn")?.addEventListener("click", async () => {
+      await saveEditorForm();
+    });
+
+    document.getElementById("clearMediaBtn")?.addEventListener("click", async () => {
+      if (!selectedItemId) return;
+      const loc = findItemLocation(selectedItemId);
+      if (!loc) return;
+      const data = getEditableCardData(loc);
+      await deleteMediaKey(data.media?.idbKey);
+      if (loc.levelIndex !== null) {
+        loc.item.levelDetails = Array.isArray(loc.item.levelDetails) ? loc.item.levelDetails : [];
+        loc.item.levelDetails[loc.levelIndex] = { ...(loc.item.levelDetails[loc.levelIndex] || {}), media: { type: "upload", idbKey: "", src: "", caption: "" } };
+      } else {
+        loc.item.media = { type: "upload", idbKey: "", src: "", caption: "" };
+      }
+      persist();
+      await selectItem(selectedItemId, false, editorMode);
+      showToast("Imagem capa removida.");
+    });
+
+    document.getElementById("clearAuxMediaBtn")?.addEventListener("click", async () => {
+      if (!selectedItemId) return;
+      const loc = findItemLocation(selectedItemId);
+      if (!loc) return;
+      const data = getEditableCardData(loc);
+      await deleteMediaKey(data.auxMedia?.idbKey);
+      if (loc.levelIndex !== null) {
+        loc.item.levelDetails = Array.isArray(loc.item.levelDetails) ? loc.item.levelDetails : [];
+        loc.item.levelDetails[loc.levelIndex] = { ...(loc.item.levelDetails[loc.levelIndex] || {}), auxMedia: { name: "", idbKey: "", src: "" } };
+      } else {
+        loc.item.auxMedia = { name: "", idbKey: "", src: "" };
+      }
+      persist();
+      await selectItem(selectedItemId, false, editorMode);
+      showToast("Mídia auxiliar removida.");
+    });
+
+    document.getElementById("addItemBtn")?.addEventListener("click", () => {
+      const targetBlock = activeBlock !== "all" ? activeBlock : Object.keys(state.catalog.blocks || {})[0];
+      const block = state.catalog.blocks?.[targetBlock];
+      if (!block) return;
+      const newItem = {
+        id: "ex-" + Date.now(),
+        block: targetBlock,
+        group: "Geral",
+        name: "Novo exercício",
+        order: (block.items || []).length + 1,
+        difficulty: 3,
+        description: "",
+        media: { type: "upload", idbKey: "", src: "", caption: "" },
+        auxMedia: { name: "", idbKey: "", src: "" },
+        levels: [],
+        notes: ""
+      };
+      block.items.push(newItem);
+      persist();
+      selectItem(newItem.id, true, "edit");
+      showToast("Novo exercício criado.");
+    });
+
+    document.getElementById("addBlockBtn")?.addEventListener("click", () => {
+      const label = prompt("Nome do novo bloco:");
+      if (!label || !label.trim()) return;
+      const key = "block_" + Date.now();
+      state.catalog.blocks[key] = { label: label.trim(), items: [] };
+      activeBlock = key;
+      persist();
+      renderCatalog();
+      showToast(`Bloco "${label.trim()}" criado.`);
+    });
+
+    document.getElementById("removeBlockBtn")?.addEventListener("click", () => {
+      const blocks = Object.keys(state.catalog.blocks || {});
+      if (activeBlock === "all" || blocks.length <= 1) return;
+      const label = state.catalog.blocks[activeBlock]?.label || activeBlock;
+      openDeleteConfirm("Remover bloco", `Queres mesmo apagar o bloco "${label}" e os exercícios nele incluídos?`, () => {
+        delete state.catalog.blocks[activeBlock];
+        activeBlock = "all";
+        selectedItemId = null;
+        setEditorMode("view", false);
+        persist();
+        renderCatalog();
+        showToast(`Bloco "${label}" removido.`);
+      });
+    });
+
+    document.getElementById("addGroupBtn")?.addEventListener("click", () => {
+      const targetBlock = activeBlock !== "all" ? activeBlock : Object.keys(state.catalog.blocks || {})[0];
+      const block = state.catalog.blocks?.[targetBlock];
+      if (!block) return;
+      const name = prompt("Nome do novo grupo:");
+      if (!name || !name.trim()) return;
+      const newItem = {
+        id: "ex-" + Date.now(),
+        block: targetBlock,
+        group: name.trim(),
+        name: name.trim(),
+        order: (block.items || []).length + 1,
+        difficulty: 2,
+        description: "",
+        media: { type: "upload", idbKey: "", src: "", caption: "" },
+        auxMedia: { name: "", idbKey: "", src: "" },
+        levels: [],
+        notes: ""
+      };
+      block.items.push(newItem);
+      persist();
+      selectItem(newItem.id, true, "edit");
+      showToast(`Grupo "${name.trim()}" criado.`);
     });
 
     document.getElementById("removeGroupBtn")?.addEventListener("click", () => {
@@ -1306,7 +1481,6 @@
     document.getElementById("moveDownBtn")?.addEventListener("click", () => moveOrder(1));
     document.getElementById("searchInput")?.addEventListener("input", renderCatalog);
 
-    // Menu de ações do catálogo (⋮)
     const catalogActionsToggleBtn = document.getElementById("catalogActionsToggleBtn");
     const catalogActionsMenu = document.getElementById("catalogActionsMenu");
     function closeCatalogActionsMenu() {
@@ -1368,7 +1542,6 @@
         btn.addEventListener("click", () => {
           const plan = (state.plans || []).find(p => p.id === btn.dataset.startPlan);
           if (!plan) return;
-          document.getElementById("s_title").value = plan.name;
           draftEntries = (plan.items || []).map(it => ({
             entry_id: "ent-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
             kind: "calisthenics",
@@ -1376,10 +1549,18 @@
             item_name_snapshot: it.name || findItemLocation(it.exerciseId)?.item?.name || "Exercício",
             block_snapshot: it.block || "",
             level_snapshot: it.isProgression ? (it.name || "") : "",
-            sets: [{ reps: 5, hold_sec: 0, notes: "" }]
+            sets: Array.from({ length: Math.max(1, Number(it.sets) || 3) }, () => ({ reps: it.reps || "10-12", hold_sec: 0, notes: "" }))
           }));
-          renderDraft();
-          showToast(`Ficha "${plan.name}" carregada no rascunho.`);
+          state.sessions.unshift({
+            session_id: "ses-" + Date.now(),
+            date: new Date().toISOString().slice(0, 10),
+            title: plan.name,
+            rpe: 7,
+            notes: plan.description || "",
+            entries: draftEntries
+          });
+          persist();
+          showToast(`Ficha "${plan.name}" iniciada e registada no histórico.`);
         });
       });
 
@@ -1631,7 +1812,6 @@
     document.getElementById("planExPickerModal")?.addEventListener("click", (e) => {
       if (e.target === e.currentTarget) e.currentTarget.classList.add("hidden");
     });
-    document.getElementById("planExSearchInput")?.addEventListener("input", renderPlanExPicker);
 
     document.getElementById("savePlanBtn")?.addEventListener("click", () => {
       const name = (document.getElementById("planNameInput")?.value || "").trim();
@@ -1658,8 +1838,6 @@
       closePlanEditor();
       showToast("Ficha guardada.");
     });
-
-    function renderDraft() {}
 
     document.getElementById("saveRunTabBtn")?.addEventListener("click", () => {
       const dist = Number(String(document.getElementById("runTabDistance")?.value || "").replace(",", ".")) || 0;
@@ -1766,7 +1944,7 @@
       try {
         const parsed = JSON.parse(document.getElementById("jsonBox").value);
         if (!parsed?.catalog?.blocks) throw new Error("Estrutura inválida");
-        state = { catalog: parsed.catalog, sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [] };
+        state = { catalog: parsed.catalog, sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [], plans: Array.isArray(parsed.plans) ? parsed.plans : [] };
         persist();
         renderCatalog();
         showToast("JSON importado.");
