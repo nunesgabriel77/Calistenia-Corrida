@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0c0f14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -29,6 +29,7 @@
     }
 
     * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
 
     body {
       margin: 0;
@@ -37,11 +38,12 @@
       color: var(--text);
       min-height: 100dvh;
       overflow-x: hidden;
-      padding-bottom: calc(104px + var(--safe-bottom));
+      font-size: 15px;
+      line-height: 1.45;
+      padding-bottom: calc(108px + var(--safe-bottom));
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Barra horizontal rolável para os filtros dos 5 blocos */
     #blockFilters {
       display: flex;
       flex-wrap: nowrap;
@@ -55,9 +57,7 @@
       scrollbar-width: none;
       max-width: 100%;
     }
-    #blockFilters::-webkit-scrollbar {
-      display: none;
-    }
+    #blockFilters::-webkit-scrollbar { display: none; }
     #blockFilters button {
       white-space: nowrap;
       flex-shrink: 0;
@@ -65,7 +65,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      pointer-events: auto;
     }
 
     .panel {
@@ -94,14 +93,8 @@
       transition: border-color 0.15s ease;
     }
 
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 92px;
-    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 92px; }
 
     button {
       cursor: pointer;
@@ -111,34 +104,25 @@
       color: var(--text);
       padding: 9px 13px;
       min-height: 44px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       touch-action: manipulation;
       transition: all 0.15s ease;
     }
 
-    button:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
+    button.active-tab { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
+    button.danger { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
+    button.subtle-action {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      background: transparent;
+      color: var(--muted);
     }
-
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    button.active-tab {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    button.danger {
-      border-color: rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.08);
+    button.subtle-action.danger-subtle {
+      border-color: rgba(239, 68, 68, 0.25);
+      color: #f87171;
     }
 
     .pill {
@@ -202,26 +186,23 @@
       padding: 8px;
     }
 
-    .ios-header {
-      padding-top: calc(10px + var(--safe-top));
-    }
+    .ios-header { padding-top: calc(10px + var(--safe-top)); }
 
     .bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 30;
-      pointer-events: auto;
-      background: rgba(12, 15, 20, 0.94);
+      z-index: 60;
+      background: rgba(12, 15, 20, 0.96);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      padding: 6px 10px calc(6px + var(--safe-bottom));
+      padding: 6px 8px calc(6px + var(--safe-bottom));
     }
 
     .bottom-nav button {
       min-height: 48px;
-      padding: 6px 4px;
+      padding: 6px 3px;
       border-radius: 12px;
       background: transparent;
       border-color: transparent;
@@ -230,9 +211,8 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 0.74rem;
+      font-size: 0.68rem;
       color: var(--muted);
-      pointer-events: auto;
     }
 
     .bottom-nav button.active-tab {
@@ -241,81 +221,134 @@
       color: #ffffff;
     }
 
-    /* Gaveta de edição em mobile (92dvh + barra de guardar fixa) */
+    .editor-sheet {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .editor-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+
     @media (max-width: 1023px) {
       .editor-drawer {
         position: fixed;
         inset: 0;
-        z-index: 50;
-        background: rgba(8, 10, 14, 0.78);
+        z-index: 75;
+        background: rgba(8, 10, 14, 0.82);
         backdrop-filter: blur(4px);
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
-        pointer-events: auto;
+        padding-bottom: calc(64px + var(--safe-bottom));
       }
-      .editor-drawer.closed {
-        display: none;
-        pointer-events: none;
-        z-index: -1;
-      }
+      .editor-drawer.closed { display: none; pointer-events: none; z-index: -1; }
       .editor-sheet {
-        height: 92dvh;
-        max-height: 92dvh;
-        display: flex;
-        flex-direction: column;
+        height: 86dvh;
+        max-height: 86dvh;
         border-bottom-left-radius: 0;
         border-bottom-right-radius: 0;
-        overflow: hidden;
-        position: relative;
-        z-index: 51;
       }
       .editor-scroll {
-        flex: 1;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 120px;
+        padding: 6px 4px 64px;
       }
       .editor-footer {
         position: sticky;
         bottom: 0;
         background: var(--surface);
         border-top: 1px solid var(--border);
-        padding: 10px 14px calc(10px + var(--safe-bottom));
+        padding: 10px 14px calc(12px + var(--safe-bottom));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .editor-sheet {
+        max-height: calc(100dvh - 7.5rem);
+      }
+      .editor-scroll {
+        padding: 4px 4px 28px;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Toast / Mensagens sem alert() -->
-  <div id="toast" class="fixed bottom-24 right-4 z-[80] hidden max-w-sm rounded-xl border border-blue-400/40 bg-[#131b2b] px-4 py-3 text-sm text-slate-100 shadow-xl"></div>
+  <div id="toast" class="fixed bottom-24 right-4 z-[95] hidden max-w-sm rounded-xl border border-blue-400/40 bg-[#131b2b] px-4 py-3 text-sm text-slate-100 shadow-xl"></div>
 
-  <!-- Cabeçalho -->
+  <!-- Pop-up de confirmação para evitar remoções acidentais -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-[120] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
+    <div class="panel w-full max-w-sm p-4 space-y-3 shadow-2xl">
+      <h3 id="deleteConfirmTitle" class="text-base font-bold">Confirmar remoção</h3>
+      <p id="deleteConfirmMessage" class="text-xs text-[var(--muted)] leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="deleteConfirmCancelBtn" class="text-xs">Cancelar</button>
+        <button type="button" id="deleteConfirmOkBtn" class="danger text-xs font-semibold">Apagar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Adicionar exercício a ficha existente ou criar nova ficha -->
+  <div id="addToPlanModal" class="fixed inset-0 z-[132] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="panel w-full max-w-md p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-bold">Adicionar à ficha</h3>
+        <button type="button" id="closeAddToPlanBtn" class="text-xs !min-h-[34px] px-2.5">×</button>
+      </div>
+      <p id="addToPlanExerciseName" class="text-xs text-blue-300 font-semibold"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="text-xs text-[var(--muted)] space-y-1">
+          <span>Séries</span>
+          <input id="addModalSets" type="number" min="1" value="3" />
+        </label>
+        <label class="text-xs text-[var(--muted)] space-y-1">
+          <span>Reps por série</span>
+          <input id="addModalReps" placeholder="Ex.: 10-12 ou 30s" value="10-12" />
+        </label>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold text-slate-200">Escolher ficha existente</div>
+        <div id="addToPlanExistingList" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+      </div>
+      <div class="pt-2 border-t border-[var(--border)] space-y-2">
+        <input id="newPlanFromModalName" placeholder="Ou nome de uma nova ficha..." />
+        <button type="button" id="createPlanWithExerciseBtn" class="primary w-full text-xs">+ Criar nova ficha com este exercício</button>
+      </div>
+    </div>
+  </div>
+
   <header class="ios-header sticky top-0 z-20 border-b border-[var(--border)] bg-[#0c0f14]/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pb-3">
       <div class="flex items-center gap-2.5">
-        <div class="grid h-9 w-9 place-items-center rounded-xl bg-blue-500/20 text-blue-400 font-bold">CR</div>
-        <div>
-          <h1 class="text-base font-bold leading-tight">Calistenia &amp; Corrida</h1>
-          <p class="text-xs text-[var(--muted)]">Sem argolas · JSON editável · iPhone-first</p>
+        <div class="grid h-9 w-9 place-items-center rounded-xl bg-blue-500/20 text-blue-400" aria-hidden="true">
+          <svg viewBox="0 0 36 36" class="h-6 w-6" fill="none">
+            <rect x="3" y="3" width="30" height="30" rx="8" stroke="currentColor" stroke-width="2.2" />
+            <path d="M9 24L16 12L21 20L27 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </div>
+        <h1 class="text-base font-bold leading-tight tracking-tight">Calistenia &amp; Corrida</h1>
       </div>
 
-      <nav class="hidden md:flex flex-wrap gap-1.5" id="navTabsTop">
-        <button data-tab="catalog" class="active-tab">Blocos &amp; Edição</button>
-        <button data-tab="session">Registar Sessão</button>
-        <button data-tab="history">Histórico &amp; Performance</button>
-        <button data-tab="backup">JSON / Backup</button>
+      <nav class="hidden md:grid md:grid-cols-5 flex-1 md:max-w-3xl gap-2" id="navTabsTop">
+        <button type="button" data-tab="catalog" class="active-tab w-full text-xs lg:text-sm whitespace-nowrap">Exercícios</button>
+        <button type="button" data-tab="session" class="w-full text-xs lg:text-sm whitespace-nowrap">Treinos</button>
+        <button type="button" data-tab="running" class="w-full text-xs lg:text-sm whitespace-nowrap">Corrida</button>
+        <button type="button" data-tab="timer" class="w-full text-xs lg:text-sm whitespace-nowrap">Cronómetro</button>
+        <button type="button" data-tab="history" class="w-full text-xs lg:text-sm whitespace-nowrap truncate">Histórico &amp; Perf.</button>
       </nav>
     </div>
   </header>
 
-  <main class="mx-auto max-w-7xl px-4 py-4">
-    <!-- Guia discreto de instalação e publicação no iPhone -->
-    <div id="iosInstallBanner" class="panel-2 mb-4 hidden px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5">
+  <main class="mx-auto max-w-7xl px-4 py-4 space-y-4">
+    <div id="iosInstallBanner" class="panel-2 mb-4 hidden px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2.5">
       <div class="space-y-0.5 text-slate-200">
         <strong class="text-blue-300">iPhone / Safari:</strong>
-        <span>Para usar como app, publica num host HTTPS (GitHub Pages / Netlify) e toca em <strong>Partilhar → Adicionar ao Ecrã Principal</strong>.</span>
+        <span>Para abrir sem barra do navegador, publica em HTTPS e toca em <strong>Partilhar → Adicionar ao Ecrã Principal</strong>.</span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" id="openBackupFromBannerBtn" class="px-2.5 py-1.5 text-xs min-h-[36px]">Backup JSON</button>
@@ -323,228 +356,299 @@
       </div>
     </div>
 
-    <!-- TAB 1: BLOCOS & EDIÇÃO -->
     <section id="tab-catalog" class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div id="blockFilters" role="tablist" aria-label="Filtros de blocos"></div>
-        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto relative z-10">
-          <input id="searchInput" type="search" placeholder="Pesquisar nome, tag, nível..." class="sm:w-64" />
-          <button class="primary" id="addItemBtn" type="button">+ Novo item</button>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input id="searchInput" type="search" placeholder="Pesquisar nome, grupo..." class="flex-1 sm:w-64" />
+          <div class="relative shrink-0">
+            <button id="catalogActionsToggleBtn" type="button" class="px-3 text-base font-bold" aria-haspopup="menu" aria-expanded="false" aria-label="Editar catálogo" title="Editar catálogo">⋮</button>
+            <div id="catalogActionsMenu" class="hidden absolute right-0 mt-1.5 w-48 panel p-1.5 z-40 shadow-2xl space-y-1" role="menu">
+              <button class="w-full text-left text-xs primary !min-h-[38px]" id="addItemBtn" type="button" role="menuitem">+ Novo exercício</button>
+              <button class="w-full text-left text-xs !min-h-[38px]" id="addBlockBtn" type="button" role="menuitem">+ Bloco</button>
+              <button class="w-full text-left text-xs danger !min-h-[38px] hidden" id="removeBlockBtn" type="button" role="menuitem">Remover bloco</button>
+              <button class="w-full text-left text-xs !min-h-[38px]" id="addGroupBtn" type="button" role="menuitem">+ Grupo</button>
+              <button class="w-full text-left text-xs danger !min-h-[38px]" id="removeGroupBtn" type="button" role="menuitem">Remover grupo</button>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Grelha de cartões -->
         <div class="lg:col-span-7 xl:col-span-8">
-          <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+          <div id="cardsGrid" class="space-y-4"></div>
         </div>
 
-        <!-- Editor lateral / gaveta mobile -->
         <aside id="editorDrawer" class="editor-drawer closed lg:block lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24">
           <div class="panel editor-sheet p-4 space-y-3">
             <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3 shrink-0">
-              <div>
-                <h2 id="editorTitle" class="text-sm font-bold">Seleciona um item para editar</h2>
-                <p id="editorIdLabel" class="text-xs text-[var(--muted)]">ID estável preservado no histórico</p>
+              <div class="min-w-0">
+                <h2 id="editorTitle" class="text-sm font-bold truncate">Seleciona um exercício</h2>
               </div>
-              <div class="flex items-center gap-1">
-                <button id="moveUpBtn" class="px-2.5 py-1.5 text-xs" title="Subir ordem">↑</button>
-                <button id="moveDownBtn" class="px-2.5 py-1.5 text-xs" title="Descer ordem">↓</button>
-                <button id="deleteItemBtn" class="danger px-2.5 py-1.5 text-xs" title="Apagar item">Apagar</button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button id="toggleEditModeBtn" type="button" class="hidden px-2.5 py-1.5 text-xs">Editar</button>
+                <button id="moveUpBtn" type="button" class="hidden px-2.5 py-1.5 text-xs" title="Subir ordem">↑</button>
+                <button id="moveDownBtn" type="button" class="hidden px-2.5 py-1.5 text-xs" title="Descer ordem">↓</button>
+                <button id="deleteItemBtn" type="button" class="hidden danger px-2.5 py-1.5 text-xs" title="Apagar">Apagar</button>
                 <button id="closeDrawerBtn" class="lg:hidden px-2.5 py-1.5 text-xs" type="button">Fechar</button>
               </div>
             </div>
 
             <div class="editor-scroll space-y-3">
-              <div id="editorEmpty" class="py-10 text-center text-sm text-[var(--muted)]">
-                Clica num cartão à esquerda para editar nome, descrição ampliada, degraus ou imagem manual.
+              <div id="editorEmpty" class="py-10 px-4 text-center text-sm text-[var(--muted)]">
+                Clica num exercício à esquerda para ver a descrição, mídia e opções.
               </div>
 
-              <form id="editorForm" class="hidden space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <label class="text-xs text-[var(--muted)] space-y-1">
+              <div id="editorView" class="hidden space-y-3.5 px-1 pb-6">
+                <div class="space-y-1.5">
+                  <div id="viewCoverWrap"></div>
+                  <p id="viewCoverCaption" class="text-xs text-[var(--muted)] hidden"></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="viewBlockPill" class="pill"></span>
+                  <span id="viewGroupPill" class="pill"></span>
+                  <span id="viewDifficultyWrap"></span>
+                </div>
+                <div class="panel-2 p-3.5 space-y-1">
+                  <div class="text-xs font-semibold text-slate-200">Descrição</div>
+                  <p id="viewDescription" class="text-xs text-slate-300 whitespace-pre-line leading-relaxed"></p>
+                </div>
+                <div class="panel-2 p-3.5 space-y-1">
+                  <div class="text-xs font-semibold text-slate-200">Anotações</div>
+                  <p id="viewNotes" class="text-xs text-[var(--muted)] whitespace-pre-line leading-relaxed"></p>
+                </div>
+                <div id="viewMediaSection" class="panel-2 p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs font-semibold text-slate-200">Visualizar mídia</div>
+                    <button type="button" id="toggleViewMediaBtn" class="text-xs !min-h-[30px] px-2.5 py-0.5">Abrir / Ocultar</button>
+                  </div>
+                  <div id="viewMediaPanel" class="space-y-2.5">
+                    <div id="viewAuxWrap" class="space-y-2 hidden">
+                      <div class="text-xs font-semibold text-slate-200">Mídia auxiliar</div>
+                      <div id="viewAuxPreview"></div>
+                      <p id="viewAuxText" class="text-xs text-[var(--muted)] break-all"></p>
+                      <a id="viewAuxLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center text-xs text-blue-300 underline">Abrir mídia auxiliar</a>
+                    </div>
+                    <p id="viewAuxEmpty" class="text-xs text-[var(--muted)]">Sem mídia auxiliar.</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" id="viewAddToDraftBtn" class="flex-1">+ Adicionar ao treino</button>
+                  <button type="button" id="openEditLayerBtn" class="primary flex-1">Editar</button>
+                </div>
+              </div>
+
+              <form id="editorForm" class="hidden space-y-3.5 px-1 pb-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label class="text-xs text-[var(--muted)] space-y-1.5">
                     <span>Nome</span>
                     <input id="f_name" required />
                   </label>
-                  <label class="text-xs text-[var(--muted)] space-y-1">
+                  <label class="text-xs text-[var(--muted)] space-y-1.5">
                     <span>Bloco</span>
                     <select id="f_block"></select>
                   </label>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <label class="text-xs text-[var(--muted)] space-y-1">
-                    <span>Grupo / Família</span>
-                    <input id="f_group" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label class="text-xs text-[var(--muted)] space-y-1.5 block">
+                    <span>Grupo</span>
+                    <input id="f_group" list="groupSuggestions" placeholder="Ex.: Flexão, Barra, Agachamento..." />
+                    <datalist id="groupSuggestions"></datalist>
                   </label>
-                  <label class="text-xs text-[var(--muted)] space-y-1">
-                    <span>Categoria</span>
-                    <input id="f_category" placeholder="static / dynamic..." />
-                  </label>
-                  <label class="text-xs text-[var(--muted)] space-y-1">
-                    <span>Foco</span>
-                    <input id="f_focus" placeholder="técnica / força..." />
+
+                  <label class="text-xs text-[var(--muted)] space-y-1.5 block">
+                    <span>Dificuldade / Intensidade (1–5)</span>
+                    <select id="f_difficulty">
+                      <option value="1">1 / 5 — Muito leve</option>
+                      <option value="2">2 / 5 — Leve</option>
+                      <option value="3">3 / 5 — Moderado</option>
+                      <option value="4">4 / 5 — Difícil</option>
+                      <option value="5">5 / 5 — Máximo</option>
+                    </select>
                   </label>
                 </div>
 
-                <label class="text-xs text-[var(--muted)] space-y-1 block">
-                  <span>Tags leves (separadas por vírgula)</span>
-                  <input id="f_tags" placeholder="barra, pré-treino, corrida..." />
+                <label class="text-xs text-[var(--muted)] space-y-1.5 block">
+                  <span>Descrição</span>
+                  <textarea id="f_description" placeholder="Execução, postura, respiração..."></textarea>
                 </label>
 
-                <label class="text-xs text-[var(--muted)] space-y-1 block">
-                  <span>Descrição ampliada / Cues técnicos</span>
-                  <textarea id="f_description" placeholder="Alinhamento, respiração, erros a evitar..."></textarea>
+                <label class="text-xs text-[var(--muted)] space-y-1.5 block">
+                  <span>Anotações</span>
+                  <input id="f_notes" placeholder="Observações pessoais..." />
                 </label>
 
-                <label class="text-xs text-[var(--muted)] space-y-1 block">
-                  <span>Degraus / Níveis (um por linha)</span>
-                  <textarea id="f_levels" class="min-h-[84px]" placeholder="Tuck&#10;Straddle&#10;Full"></textarea>
-                </label>
-
-                <label class="text-xs text-[var(--muted)] space-y-1 block">
-                  <span>Notas pessoais</span>
-                  <input id="f_notes" placeholder="Ex.: sem argolas, entrada vertical..." />
-                </label>
-
-                <div class="panel-2 p-3 space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-slate-200">Imagem manual</span>
-                    <button id="clearMediaBtn" type="button" class="danger px-2.5 py-1 text-xs">Remover imagem</button>
+                <div class="panel-2 p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-slate-200">Imagem capa do exercício</span>
+                    <button id="clearMediaBtn" type="button" class="danger px-2.5 py-1 text-xs">Remover capa</button>
                   </div>
                   <div id="previewWrap"></div>
-                  <label class="text-xs text-[var(--muted)] space-y-1 block">
-                    <span>Upload local (guardado no IndexedDB)</span>
+                  <label class="text-xs text-[var(--muted)] space-y-1.5 block">
+                    <span>Upload local (imagem capa)</span>
                     <input id="f_file" type="file" accept="image/*" />
                   </label>
-                  <label class="text-xs text-[var(--muted)] space-y-1 block">
-                    <span>Ou URL externo</span>
+                  <label class="text-xs text-[var(--muted)] space-y-1.5 block">
+                    <span>Ou URL da imagem capa</span>
                     <input id="f_media_src" placeholder="https://..." />
                   </label>
-                  <label class="text-xs text-[var(--muted)] space-y-1 block">
-                    <span>Legenda / Ângulo</span>
-                    <input id="f_media_caption" placeholder="Ex.: pico da transição sobre a barra" />
+                  <label class="text-xs text-[var(--muted)] space-y-1.5 block">
+                    <span>Legenda</span>
+                    <input id="f_media_caption" placeholder="Ex.: posição inicial" />
                   </label>
                 </div>
 
-                <div class="editor-footer hidden lg:flex justify-end gap-2">
+                <div class="panel-2 p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-slate-200">Mídia auxiliar (vídeos, imagens ou documentos)</span>
+                    <button id="clearAuxMediaBtn" type="button" class="danger px-2.5 py-1 text-xs">Limpar auxiliar</button>
+                  </div>
+                  <label class="text-xs text-[var(--muted)] space-y-1.5 block">
+                    <span>Upload auxiliar (imagem, vídeo ou PDF/doc)</span>
+                    <input id="f_aux_file" type="file" accept="image/*,video/*,.pdf,.doc,.docx" />
+                  </label>
+                  <label class="text-xs text-[var(--muted)] space-y-1.5 block">
+                    <span>URL ou referência auxiliar</span>
+                    <input id="f_aux_src" placeholder="https://..." />
+                  </label>
+                  <div id="auxMediaInfo" class="text-xs text-[var(--muted)]"></div>
+                </div>
+
+                <div class="editor-footer hidden lg:flex justify-between gap-2">
+                  <button type="button" id="backToViewBtn" class="w-full sm:w-auto">Voltar à visualização</button>
                   <button type="submit" class="primary w-full sm:w-auto">Guardar alterações</button>
                 </div>
               </form>
             </div>
 
-            <div id="mobileSaveBar" class="editor-footer lg:hidden hidden">
-              <button type="button" id="mobileSaveItemBtn" class="primary w-full">Guardar alterações</button>
+            <div id="mobileSaveBar" class="editor-footer lg:hidden hidden flex gap-2">
+              <button type="button" id="mobileBackToViewBtn" class="flex-1">Visualizar</button>
+              <button type="button" id="mobileSaveItemBtn" class="primary flex-1">Guardar alterações</button>
             </div>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- TAB 2: REGISTAR SESSÃO -->
     <section id="tab-session" class="hidden space-y-4">
-      <!-- Modo treino rápido: cronómetro de descanso -->
-      <div class="panel p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div class="text-xs text-[var(--muted)]">Descanso rápido</div>
-          <div id="restTimerDisplay" class="text-2xl font-bold tabular-nums">00:00</div>
+      <!-- Fichas de Treino prontas -->
+      <div class="panel p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold">Treinos</h2>
+            <p class="text-xs text-[var(--muted)]">Fichas de treino prontas para iniciar quando quiseres.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <input id="planSearchInput" type="search" placeholder="Pesquisa inteligente (nome, descrição, exercício)..." class="sm:w-72" />
+            <button type="button" id="addPlanBtn" class="primary shrink-0">+ Adicionar ficha</button>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" class="text-xs px-3" data-rest="60">60s</button>
-          <button type="button" class="text-xs px-3" data-rest="90">90s</button>
-          <button type="button" class="text-xs px-3" data-rest="120">120s</button>
-          <button type="button" class="danger text-xs px-3" id="restResetBtn">Reset</button>
+
+        <div id="plansList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Formulário de criar/editar ficha -->
+      <div id="planEditorPanel" class="panel p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+          <h3 id="planEditorTitle" class="text-base font-bold">Nova ficha</h3>
+          <button type="button" id="closePlanEditorBtn" class="text-xs">Cancelar</button>
+        </div>
+
+        <label class="text-xs text-[var(--muted)] space-y-1.5 block">
+          <span>Nome da ficha</span>
+          <input id="planNameInput" placeholder="Ex.: Superior A, Full Body, Força..." />
+        </label>
+
+        <label class="text-xs text-[var(--muted)] space-y-1.5 block">
+          <span>Descrição</span>
+          <textarea id="planDescInput" rows="2" placeholder="Objetivo, duração estimada, notas..."></textarea>
+        </label>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-200">Exercícios da ficha</span>
+            <button type="button" id="openPlanExPickerBtn" class="text-xs !min-h-[34px] px-3">+ Adicionar exercícios</button>
+          </div>
+          <div id="planDraftItemsList" class="space-y-1.5"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+          <button type="button" id="savePlanBtn" class="primary text-xs">Guardar ficha</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-7 panel p-4 space-y-4">
-          <h2 class="text-base font-bold">Nova sessão híbrida</h2>
-
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <label class="sm:col-span-4 text-xs text-[var(--muted)] space-y-1">
-              <span>Data</span>
-              <input type="date" id="s_date" />
-            </label>
-            <label class="sm:col-span-5 text-xs text-[var(--muted)] space-y-1">
-              <span>Título</span>
-              <input id="s_title" placeholder="Ex.: Barra + 6 km ritmo leve" />
-            </label>
-            <label class="sm:col-span-3 text-xs text-[var(--muted)] space-y-1">
-              <span>RPE (1–10)</span>
-              <input type="number" id="s_rpe" min="1" max="10" value="7" />
-            </label>
-          </div>
-
-          <label class="text-xs text-[var(--muted)] space-y-1 block">
-            <span>Notas gerais da sessão</span>
-            <textarea id="s_notes" class="min-h-[68px]" placeholder="Sensações, fadiga, condições..."></textarea>
-          </label>
-
-          <div class="panel-2 p-3.5 space-y-3">
-            <h3 class="text-sm font-semibold">Entrada de Calistenia / Bloco</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label class="text-xs text-[var(--muted)] space-y-1">
-                <span>Item do catálogo</span>
-                <select id="c_item"></select>
-              </label>
-              <label class="text-xs text-[var(--muted)] space-y-1">
-                <span>Nível / Degrau (snapshot)</span>
-                <input id="c_level" placeholder="Opcional" />
-              </label>
-            </div>
-            <div id="c_setsBuilder" class="space-y-2"></div>
-            <div class="flex flex-wrap justify-between gap-2">
-              <button type="button" id="addSetRowBtn" class="text-xs">+ Adicionar série</button>
-              <button type="button" id="addCalEntryBtn" class="primary text-xs">Adicionar ao rascunho</button>
-            </div>
-          </div>
-
-          <div class="panel-2 p-3.5 space-y-3">
-            <h3 class="text-sm font-semibold">Entrada de Corrida</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label class="text-xs text-[var(--muted)] space-y-1 sm:col-span-2">
-                <span>Ligar a bloco (opcional)</span>
-                <select id="r_item"></select>
-              </label>
-              <label class="text-xs text-[var(--muted)] space-y-1">
-                <span>Distância (km)</span>
-                <input type="number" step="0.01" min="0" id="r_dist" placeholder="6.5" />
-              </label>
-              <label class="text-xs text-[var(--muted)] space-y-1">
-                <span>Duração (min)</span>
-                <input type="number" step="0.1" min="0" id="r_min" placeholder="35.5" />
-              </label>
-              <label class="text-xs text-[var(--muted)] space-y-1">
-                <span>Subida (m)</span>
-                <input type="number" min="0" id="r_elev" placeholder="85" />
-              </label>
-              <label class="text-xs text-[var(--muted)] space-y-1">
-                <span>FC média (bpm)</span>
-                <input type="number" min="0" id="r_hr" placeholder="154" />
-              </label>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span id="r_pacePreview" class="text-xs text-[var(--muted)]">Ritmo médio: —</span>
-              <button type="button" id="addRunEntryBtn" class="primary text-xs">Adicionar corrida</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 panel p-4 space-y-3 lg:sticky lg:top-20">
+      <!-- Modal para escolher exercícios da ficha (Bloco → Grupo → Exercício) -->
+      <div id="planExPickerModal" class="fixed inset-0 z-[130] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div class="panel w-full max-w-md max-h-[82dvh] flex flex-col p-4 gap-3 shadow-2xl">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-base font-bold">Rascunho da sessão</h2>
-            <button type="button" id="saveSessionBtn" class="primary">Guardar sessão</button>
+            <div>
+              <h3 id="planExPickerTitle" class="text-base font-bold">Escolher bloco</h3>
+              <p id="planExPickerBreadcrumb" class="text-xs text-blue-300">Passo 1 de 3</p>
+            </div>
+            <button type="button" id="closePlanExPickerBtn" class="text-xs !min-h-[34px] px-2.5">Fechar</button>
           </div>
-          <div id="draftEntries" class="space-y-2.5"></div>
+          <div class="grid grid-cols-2 gap-2 panel-2 p-2.5">
+            <label class="text-xs text-[var(--muted)] space-y-1">
+              <span>Séries</span>
+              <input id="planPickerSetsInput" type="number" min="1" value="3" class="!min-h-[36px] !py-1.5 text-sm" />
+            </label>
+            <label class="text-xs text-[var(--muted)] space-y-1">
+              <span>Reps por série</span>
+              <input id="planPickerRepsInput" placeholder="Ex.: 10-12" value="10-12" class="!min-h-[36px] !py-1.5 text-sm" />
+            </label>
+          </div>
+          <div id="planExPickerList" class="overflow-y-auto space-y-1.5 flex-1 pr-1"></div>
+          <div class="pt-2 border-t border-[var(--border)] flex justify-between items-center">
+            <button type="button" id="planExPickerBackBtn" class="text-xs hidden !min-h-[34px] px-3">← Voltar</button>
+            <span class="text-[11px] text-[var(--muted)] ml-auto">Bloco → Grupo → Exercício</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: HISTÓRICO & PERFORMANCE -->
+    <section id="tab-running" class="hidden space-y-4">
+      <div class="panel p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-bold">Registrar Corrida</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="text-xs text-[var(--muted)] space-y-1.5">
+            <span>Distância (km)</span>
+            <input id="runTabDistance" type="text" inputmode="decimal" placeholder="Ex.: 6,5" />
+          </label>
+          <label class="text-xs text-[var(--muted)] space-y-1.5">
+            <span>Tempo (min)</span>
+            <input id="runTabDuration" type="text" inputmode="decimal" placeholder="Ex.: 35,5" />
+          </label>
+          <label class="text-xs text-[var(--muted)] space-y-1.5">
+            <span>FC média (bpm)</span>
+            <input id="runTabHr" type="text" inputmode="numeric" placeholder="Ex.: 154" />
+          </label>
+        </div>
+        <label class="text-xs text-[var(--muted)] space-y-1.5 block">
+          <span>Anotações</span>
+          <input id="runTabNotes" placeholder="Ritmo, percurso, sensações..." />
+        </label>
+        <div class="flex justify-end">
+          <button type="button" id="saveRunTabBtn" class="primary">Guardar corrida</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-timer" class="hidden space-y-4">
+      <div class="panel p-5 space-y-4 text-center">
+        <div id="mainTimerDisplay" class="text-5xl font-mono font-bold tabular-nums">00:00.0</div>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button type="button" id="mainTimerStart" class="primary">Iniciar</button>
+          <button type="button" id="mainTimerPause">Pausar</button>
+          <button type="button" id="mainTimerLap">Volta</button>
+          <button type="button" id="mainTimerReset" class="danger">Repor</button>
+        </div>
+        <div id="mainTimerLaps" class="space-y-1.5 text-left max-w-md mx-auto"></div>
+      </div>
+    </section>
+
     <section id="tab-history" class="hidden space-y-4">
       <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="panel p-4 space-y-2">
           <h2 class="text-sm font-bold">Volume de Calistenia por sessão (Reps)</h2>
@@ -555,47 +659,34 @@
           <div id="chartRunWrap" class="w-full overflow-x-auto"></div>
         </div>
       </div>
-
       <div class="panel p-4 space-y-3">
         <h2 class="text-base font-bold">Sessões guardadas</h2>
         <div id="historyList" class="space-y-3"></div>
       </div>
-    </section>
-
-    <!-- TAB 4: JSON / BACKUP -->
-    <section id="tab-backup" class="hidden">
-      <div class="panel p-4 space-y-3">
+      <div class="panel p-4 space-y-3" id="backupSection">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold">JSON / Backup</h2>
-            <p class="text-xs text-[var(--muted)]">Exporta ou importa o estado completo. Imagens por upload ficam no IndexedDB.</p>
+            <h2 class="text-base font-bold">Backup / JSON</h2>
+            <p class="text-xs text-[var(--muted)]">Exporta ou importa o estado completo.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="exportJsonBtn" type="button">Exportar JSON</button>
             <button id="importJsonBtn" type="button" class="primary">Importar JSON</button>
-            <button id="resetDefaultBtn" type="button" class="danger">Reset padrão (mantém sessões)</button>
+            <button id="resetDefaultBtn" type="button" class="danger">Reset padrão</button>
           </div>
         </div>
-        <textarea id="jsonBox" class="min-h-[380px] font-mono text-xs"></textarea>
+        <textarea id="jsonBox" class="min-h-[260px] font-mono text-xs"></textarea>
       </div>
     </section>
   </main>
 
-  <!-- Barra de navegação inferior fixa para polegar -->
   <nav class="bottom-nav md:hidden" id="navTabsBottom" aria-label="Navegação principal">
-    <div class="mx-auto grid max-w-md grid-cols-4 gap-1.5">
-      <button type="button" data-tab="catalog" class="active-tab">
-        <span>Blocos</span>
-      </button>
-      <button type="button" data-tab="session">
-        <span>Treino</span>
-      </button>
-      <button type="button" data-tab="history">
-        <span>Histórico</span>
-      </button>
-      <button type="button" data-tab="backup">
-        <span>Backup</span>
-      </button>
+    <div class="mx-auto grid max-w-2xl grid-cols-5 gap-1">
+      <button type="button" data-tab="catalog" class="active-tab"><span>Exercícios</span></button>
+      <button type="button" data-tab="session"><span>Treinos</span></button>
+      <button type="button" data-tab="running"><span>Corrida</span></button>
+      <button type="button" data-tab="timer"><span>Cronómetro</span></button>
+      <button type="button" data-tab="history"><span>Histórico</span></button>
     </div>
   </nav>
 
@@ -605,17 +696,17 @@
     const DB_STORE = "images";
     const IOS_BANNER_DISMISSED_KEY = "cal_run_ios_banner_dismissed_v1";
 
-    // Manifesto PWA inline e apple-touch-icon SVG (sem pedidos externos)
     (function setupPwaMeta() {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="#0c0f14"/><rect x="14" y="14" width="152" height="152" rx="30" fill="#141922" stroke="#4f8cff" stroke-width="4"/><text x="90" y="108" text-anchor="middle" fill="#eef3fa" font-family="system-ui,-apple-system,sans-serif" font-size="64" font-weight="700">CR</text></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="#0c0f14"/><rect x="14" y="14" width="152" height="152" rx="30" fill="#141922" stroke="#4f8cff" stroke-width="4"/><path d="M36 122L72 62L98 102L144 54" stroke="#eef3fa" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
       const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
       const appleIcon = document.getElementById("appleTouchIcon");
       if (appleIcon) appleIcon.href = iconUrl;
-
       const manifest = {
+        id: "./",
         name: "Calistenia & Corrida",
         short_name: "Cal & Corrida",
         start_url: "./",
+        scope: "./",
         display: "standalone",
         background_color: "#0c0f14",
         theme_color: "#0c0f14",
@@ -633,121 +724,104 @@
       const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
       const dismissed = localStorage.getItem(IOS_BANNER_DISMISSED_KEY) === "1";
       const banner = document.getElementById("iosInstallBanner");
-      if (isIos && !isStandalone && !dismissed && banner) {
-        banner.classList.remove("hidden");
-      }
+      if (isIos && !isStandalone && !dismissed && banner) banner.classList.remove("hidden");
       document.getElementById("dismissIosBannerBtn")?.addEventListener("click", () => {
         localStorage.setItem(IOS_BANNER_DISMISSED_KEY, "1");
         banner?.classList.add("hidden");
       });
       document.getElementById("openBackupFromBannerBtn")?.addEventListener("click", () => {
-        switchTab("backup");
+        switchTab("history");
+        document.getElementById("backupSection")?.scrollIntoView({ behavior: "smooth" });
       });
     })();
 
-    /**
-     * Catálogo inicial padrão (5 blocos fechados, sem argolas,
-     * sem degraus baseados apenas em pausa isométrica).
-     */
     const DEFAULT_CATALOG = {
       schema_version: "1.0",
-      rules: {
-        rings_allowed: false,
-        allow_custom_entries: true,
-        no_isometric_only_steps: true,
-        no_band_or_weight_as_same_move_step: true
-      },
       blocks: {
         upper_body: {
           label: "Superiores",
           items: [
-            { id: "ub-chest-tiger", block: "upper_body", category: "push", group: "Peito", name: "Flexão Tigre", order: 1, tags: ["barra", "força"], focus: "técnica", description: "Descida controlada com antebraço/cotovelo sem quebrar o alinhamento.", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "Sem argolas." },
-            { id: "ub-shoulders", block: "upper_body", category: "push", group: "Ombros", name: "Ombros", order: 2, tags: ["força"], focus: "volume", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "ub-triceps", block: "upper_body", category: "push", group: "Tríceps", name: "Tríceps", order: 3, tags: ["força"], focus: "volume", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "ub-scapular-ytw", block: "upper_body", category: "pull", group: "Costas", name: "Controlo Escapular e Y-T-W", order: 4, tags: ["pré-treino", "saúde"], focus: "técnica", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "ub-biceps", block: "upper_body", category: "pull", group: "Bíceps", name: "Bíceps", order: 5, tags: ["força"], focus: "volume", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "ub-forearms", block: "upper_body", category: "pull", group: "Antebraço", name: "Antebraço", order: 6, tags: ["pega"], focus: "volume", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" }
+            { id: "ub-chest-pushup", block: "upper_body", group: "Flexão", name: "Flexão", order: 1, difficulty: 2, description: "Progressões de flexão: Clássica, Declinada, com Salto e Palma, Esfinge e Tigre.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Flexão Clássica", "Flexão Declinada", "Flexão com Salto e Palma", "Flexão Esfinge", "Flexão Tigre"], notes: "" },
+            { id: "ub-chest-archer", block: "upper_body", group: "Flexão Arqueiro", name: "Flexão Arqueiro", order: 2, difficulty: 3, description: "Progressões unilaterais de empurrar no chão.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Archer Push-Up", "Archer Declinada ou com Apoio Elevado", "Straddle One-Arm Push-Up", "Strict One-Arm Push-Up"], notes: "" },
+            { id: "ub-chest-trx-cross", block: "upper_body", group: "Cross no TRX", name: "Cross no TRX", order: 3, difficulty: 3, description: "Controlo de abertura e empurrar em suspensão.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Cross Press", "Cross Fly", "Cross Clock"], notes: "" },
+            { id: "ub-shoulders-pike", block: "upper_body", group: "Flexão Pike", name: "Flexão Pike", order: 4, difficulty: 3, description: "Progressões de empurrar vertical até HSPU na parede.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Pike Push-Up no Chão", "Elevated Pike Push-Up", "Deep Pike Push-Up (paralelas/blocos)", "Wall Handstand Push-Up (HSPU)"], notes: "" },
+            { id: "ub-shoulders-raises", block: "upper_body", group: "Elevações", name: "Elevações", order: 5, difficulty: 2, description: "Elevações com elástico ou TRX.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Elevação Lateral com Elástico", "Elevação Frontal com Elástico / TRX", "Elevação Posterior com Elástico / TRX"], notes: "" },
+            { id: "ub-triceps-ext", block: "upper_body", group: "Extensão / Dips", name: "Extensão / Dips", order: 6, difficulty: 3, description: "Extensão de cotovelo e fundos.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Paralelas / Dips", "Extensão de Tríceps no TRX", "Diamond Push-Up", "Tríceps Francês com Elástico"], notes: "" },
+            { id: "ub-back-facepull", block: "upper_body", group: "Remada Alta / Face Pull (TRX)", name: "Remada Alta / Face Pull (TRX)", order: 7, difficulty: 2, description: "Puxada alta em suspensão.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["TRX High Row / Face Pull (normal)", "Single-Arm TRX Face Pull"], notes: "" },
+            { id: "ub-back-scapular", block: "upper_body", group: "Controlo Escapular Invertido (TRX + Cadeira)", name: "Controlo Escapular Invertido (TRX + Cadeira)", order: 8, difficulty: 2, description: "Depressão e retração escapular em suspensão.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Scapular Row no TRX (pés no chão)", "Scapular Row no TRX com Pés na Cadeira (tronco horizontal)", "Single-Arm Scapular Row no TRX (pés no chão ou na cadeira)"], notes: "" },
+            { id: "ub-back-ytw", block: "upper_body", group: "Combinação Y-T-W", name: "Combinação Y-T-W", order: 9, difficulty: 2, description: "Sequência de estabilização escapular.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Combinação Y-T-W (TRX / elástico)"], notes: "" },
+            { id: "ub-biceps-supinated", block: "upper_body", group: "Remada Supinada no TRX", name: "Remada Supinada no TRX", order: 10, difficulty: 2, description: "Remada em supinação com ângulo progressivo.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Remada Supinada no TRX (normal)", "Remada Supinada no TRX com Pés Elevados (tronco mais horizontal)"], notes: "" },
+            { id: "ub-biceps-pelican", block: "upper_body", group: "Pelican Row", name: "Pelican Row", order: 11, difficulty: 3, description: "Extensão de ombro com flexão de cotovelo.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["TRX Pelican Row"], notes: "" },
+            { id: "ub-biceps-curl", block: "upper_body", group: "Rosca Bíceps", name: "Rosca Bíceps", order: 12, difficulty: 2, description: "Flexão isolada do cotovelo.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Rosca com Elástico", "Rosca no TRX (normal)", "Rosca Bíceps Unilateral"], notes: "" },
+            { id: "ub-biceps-chinup", block: "upper_body", group: "Chin-Up na Barra Fixa", name: "Chin-Up na Barra Fixa", order: 13, difficulty: 3, description: "Puxada em supinação na barra fixa.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Chin-Up (normal)", "Chin-Up Unilateral (assistida / negativa)"], notes: "" },
+            { id: "ub-forearms-grip", block: "upper_body", group: "Pega & Punho", name: "Pega & Punho", order: 14, difficulty: 2, description: "Resistência de suspensão e controlo de punho.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Dead Hang na Barra", "Farmer / Suitcase Hold", "Flexão e Extensão de Punho"], notes: "" }
           ]
         },
         lower_body: {
           label: "Pernas",
           items: [
-            { id: "lb-squat-quads", block: "lower_body", category: "family", group: "Agachamento / Quadríceps", name: "Agachamento / Quadríceps", order: 1, tags: ["força", "corrida"], focus: "força", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "lb-posterior-chain", block: "lower_body", category: "family", group: "Cadeia Posterior", name: "Isquiotibiais e Glúteos", order: 2, tags: ["força", "corrida"], focus: "força", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "Famílias fundidas." },
-            { id: "lb-abductors", block: "lower_body", category: "family", group: "Abdutores", name: "Abdutores", order: 3, tags: ["estabilidade", "corrida"], focus: "técnica", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "lb-adductors", block: "lower_body", category: "family", group: "Adutores", name: "Adutores", order: 4, tags: ["estabilidade"], focus: "técnica", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "lb-trx-stability", block: "lower_body", category: "family", group: "TRX / Estabilidade", name: "TRX / Estabilidade", order: 5, tags: ["estabilidade"], focus: "técnica", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "lb-calves-ankle", block: "lower_body", category: "family", group: "Gémeos / Tornozelo", name: "Gémeos / Tornozelo", order: 6, tags: ["corrida", "impacto"], focus: "resiliência", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" }
+            { id: "lb-squat-quads", block: "lower_body", group: "Agachamento", name: "Agachamento", order: 1, difficulty: 3, description: "Padrões de agachamento bilateral e unilateral.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Agachamento Livre", "Agachamento Búlgaro", "Pistol Squat (assistido / livre)"], notes: "" },
+            { id: "lb-posterior-chain", block: "lower_body", group: "Nordic / Ponte / RDL", name: "Nordic / Ponte / RDL", order: 2, difficulty: 3, description: "Força excêntrica e extensão da anca.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Nordic Curl / Flexão Excêntrica", "Hip Thrust / Ponte de Glúteo (unilateral)", "Romanian Deadlift Unilateral"], notes: "" },
+            { id: "lb-abductors-adductors", block: "lower_body", group: "Abdução & Copenhague", name: "Abdução & Copenhague", order: 3, difficulty: 2, description: "Estabilidade lateral da bacia.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Abdução com Elástico", "Copenhague Plank / Adução Lateral"], notes: "" },
+            { id: "lb-trx-stability", block: "lower_body", group: "Agachamento & Afundo TRX", name: "Agachamento & Afundo TRX", order: 4, difficulty: 3, description: "Equilíbrio e força unilateral em suspensão.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Agachamento Unilateral no TRX", "Afundo com TRX"], notes: "" },
+            { id: "lb-calves-ankle", block: "lower_body", group: "Elevação de Gémeos & Tibialis", name: "Elevação de Gémeos & Tibialis", order: 5, difficulty: 2, description: "Capacidade elástica e dorsiflexão.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Elevação de Gémeos (pés no chão / degrau / unilateral)", "Tibialis Raise"], notes: "" }
           ]
         },
         street_workout: {
           label: "Street Workout",
           items: [
-            { id: "sw-handstand", block: "street_workout", category: "static", group: "Handstand", name: "Handstand", order: 1, tags: ["solo", "alinhamento"], focus: "técnica", description: "Sem push-ups. Parede, livre e transições de pega.", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Parede", "Livre", "Transições de pega"], notes: "" },
-            { id: "sw-back-lever", block: "street_workout", category: "static", group: "Back Lever", name: "Back Lever", order: 2, tags: ["barra"], focus: "força", description: "Skin the Cat já funciona como entrada em tuck.", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Tuck / Skin the Cat", "Wide", "Full", "Meio Hefesto"], notes: "Hefesto inteiro em dinâmicos." },
-            { id: "sw-flag", block: "street_workout", category: "static", group: "Flag", name: "Flag", order: 3, tags: ["barra"], focus: "técnica", description: "Entrada vertical -> descida controlada para tuck.", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Entrada vertical -> descida", "Tuck", "Straddle", "Full"], notes: "" },
-            { id: "sw-planche", block: "street_workout", category: "static", group: "Planche", name: "Planche", order: 4, tags: ["solo", "apoio"], focus: "força", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Tuck", "Advanced Tuck", "Straddle", "Full"], notes: "" },
-            { id: "sw-front-lever", block: "street_workout", category: "static", group: "Front Lever", name: "Front Lever", order: 5, tags: ["barra"], focus: "força", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Tuck", "Advanced Tuck", "One-Leg", "Straddle", "Full"], notes: "" },
-            { id: "sw-l-v-victorian", block: "street_workout", category: "static", group: "L-Sit / V-Sit / Victorian", name: "L-Sit / V-Sit / Victorian", order: 6, tags: ["barra", "apoio"], focus: "força", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["L-Sit", "V-Sit", "Victorian"], notes: "" },
-            { id: "sw-muscle-up", block: "street_workout", category: "dynamic", group: "Muscle-Up", name: "Muscle-Up", order: 7, tags: ["barra", "transição"], focus: "dinâmica", description: "Escada em inglês conforme combinado.", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Swing Muscle-Up", "Explosive Muscle-Up", "Static Muscle-Up", "L-Sit Muscle-Up", "Wide Muscle-Up"], notes: "" },
-            { id: "sw-press-handstand", block: "street_workout", category: "dynamic", group: "Transições", name: "Press to Handstand", order: 8, tags: ["solo", "press"], focus: "controlo", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "sw-press-planche", block: "street_workout", category: "dynamic", group: "Transições", name: "Press to Planche", order: 9, tags: ["solo", "press"], focus: "controlo", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "sw-planche-to-handstand", block: "street_workout", category: "dynamic", group: "Transições", name: "Transição Planche -> Handstand", order: 10, tags: ["solo", "transição"], focus: "controlo", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "sw-fl-eccentric", block: "street_workout", category: "dynamic", group: "Controlo", name: "Descida lenta na Front Lever", order: 11, tags: ["barra", "excêntrico"], focus: "controlo", description: "Controlo excêntrico sem virar degrau de pausa.", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: ["Controlo excêntrico"], notes: "" },
-            { id: "sw-hefesto", block: "street_workout", category: "dynamic", group: "Transições", name: "Hefesto", order: 12, tags: ["barra", "transição"], focus: "dinâmica", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "Meio Hefesto fica no Back Lever." }
+            { id: "sw-handstand", block: "street_workout", group: "Handstand", name: "Handstand", order: 1, difficulty: 4, description: "Parede, livre e transições de pega.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Parede", "Livre", "Transições de Pega"], notes: "" },
+            { id: "sw-back-lever", block: "street_workout", group: "Back Lever", name: "Back Lever", order: 2, difficulty: 4, description: "Skin the Cat como entrada em tuck.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Tuck / Skin the Cat", "Wide", "Full", "Meio Hefesto"], notes: "" },
+            { id: "sw-flag", block: "street_workout", group: "Flag", name: "Flag", order: 3, difficulty: 5, description: "Entrada vertical -> descida controlada.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Entrada Vertical -> Descida", "Tuck", "Straddle", "Full"], notes: "" },
+            { id: "sw-planche", block: "street_workout", group: "Planche", name: "Planche", order: 4, difficulty: 5, description: "Progressões de apoio horizontal.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Tuck", "Advanced Tuck", "Straddle", "Full"], notes: "" },
+            { id: "sw-front-lever", block: "street_workout", group: "Front Lever", name: "Front Lever", order: 5, difficulty: 4, description: "Progressões de tração horizontal.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Tuck", "Advanced Tuck", "One-Leg", "Straddle", "Full"], notes: "" },
+            { id: "sw-l-v-victorian", block: "street_workout", group: "L-Sit / V-Sit / Victorian", name: "L-Sit / V-Sit / Victorian", order: 6, difficulty: 4, description: "Compressão e alavancas estáticas.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["L-Sit", "V-Sit", "Victorian"], notes: "" },
+            { id: "sw-muscle-up", block: "street_workout", group: "Muscle-Up", name: "Muscle-Up", order: 7, difficulty: 4, description: "Transição da barra fixa para o apoio.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Swing", "Explosivo", "Estático", "L-Sit", "Wide"], notes: "" },
+            { id: "sw-transitions", block: "street_workout", group: "Transições & Controlo", name: "Transições & Controlo", order: 8, difficulty: 5, description: "Presses, descidas lentas e Hefesto.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Press to Handstand", "Press to Planche", "Planche -> Handstand", "Descida Lenta na Front Lever", "Hefesto"], notes: "" }
           ]
         },
         core: {
           label: "Tronco",
           items: [
-            { id: "co-upper", block: "core", category: "zone", group: "Supra abdominal", name: "Supra abdominal", order: 1, tags: ["núcleo"], focus: "controlo", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "co-lower", block: "core", category: "zone", group: "Infra abdominal", name: "Infra abdominal", order: 2, tags: ["núcleo"], focus: "controlo", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "co-lateral", block: "core", category: "zone", group: "Laterais / Oblíquos", name: "Laterais / Oblíquos", order: 3, tags: ["anti-rotação"], focus: "estabilidade", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "co-lumbar", block: "core", category: "zone", group: "Lombar", name: "Lombar / Cadeia extensora", order: 4, tags: ["posterior"], focus: "estabilidade", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" }
+            { id: "co-upper-lower", block: "core", group: "Hollow / Crunch / Leg Raises", name: "Hollow / Crunch / Leg Raises", order: 1, difficulty: 2, description: "Flexão e elevação controlada do tronco/bacia.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Crunch / Hollow Body", "Leg Raises / Toes-to-Bar"], notes: "" },
+            { id: "co-lateral", block: "core", group: "Side Plank / Wipers", name: "Side Plank / Wipers", order: 2, difficulty: 3, description: "Estabilidade e rotação controlada.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Side Plank", "Windshield Wipers / Pallof Press"], notes: "" },
+            { id: "co-lumbar", block: "core", group: "Superman / Reverse Hyper", name: "Superman / Reverse Hyper", order: 3, difficulty: 2, description: "Extensão lombar isométrica e dinâmica.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Superman / Arch Hold", "Reverse Hyper"], notes: "" }
           ]
         },
         mobility: {
           label: "Mobilidade / Alongamentos",
           items: [
-            { id: "mo-rotator-cuff", block: "mobility", category: "joint", group: "Manguito rotador", name: "Manguito rotador", order: 1, tags: ["pré-treino", "ombro"], focus: "saúde", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "mo-shoulders-thoracic", block: "mobility", category: "joint", group: "Ombros e torácica", name: "Ombros e torácica", order: 2, tags: ["pré-treino", "barra"], focus: "amplitude", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "mo-hips-groin", block: "mobility", category: "joint", group: "Anca e virilha", name: "Anca e virilha", order: 3, tags: ["corrida", "amplitude"], focus: "amplitude", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "mo-posterior-running", block: "mobility", category: "joint", group: "Cadeia posterior e corrida", name: "Cadeia posterior e corrida", order: 4, tags: ["pós-treino", "corrida"], focus: "recuperação", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" },
-            { id: "mo-wrists-forearms", block: "mobility", category: "joint", group: "Punhos e antebraço", name: "Punhos e antebraço", order: 5, tags: ["pré-treino", "solo"], focus: "preparação", description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, levels: [], notes: "" }
+            { id: "mo-rotator-cuff", block: "mobility", group: "Manguito Rotador", name: "Manguito Rotador", order: 1, difficulty: 1, description: "Fora de Antebraço; foco em rotação e saúde do ombro.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Rotação Externa / Interna com Elástico", "Face Pull Leve com Rotação", "Cuban Press Leve"], notes: "" },
+            { id: "mo-shoulders-thoracic", block: "mobility", group: "Mobilidade Escapular & Torácica", name: "Mobilidade Escapular & Torácica", order: 2, difficulty: 1, description: "Amplitude escapular e extensão torácica.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Mobilidade Escapular", "Abertura Torácica"], notes: "" },
+            { id: "mo-hips-groin", block: "mobility", group: "90/90 & Couch Stretch", name: "90/90 & Couch Stretch", order: 3, difficulty: 2, description: "Mobilidade coxo-femoral e flexores da anca.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["90/90", "Couch Stretch", "Cossack Mobility"], notes: "" },
+            { id: "mo-posterior-running", block: "mobility", group: "Alongamento Gémeos & Isquios", name: "Alongamento Gémeos & Isquios", order: 4, difficulty: 1, description: "Recuperação de gémeos, sóleo e isquiotibiais.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Alongamento de Gémeos/Sóleo", "Isquiotibiais Dinâmico"], notes: "" },
+            { id: "mo-wrists-forearms", block: "mobility", group: "Aquecimento de Punhos", name: "Aquecimento de Punhos", order: 5, difficulty: 1, description: "Preparação articular para apoios e handstand.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Aquecimento de Punhos e Apoios"], notes: "" }
           ]
         }
       }
     };
 
+    function escapeHtml(str) {
+      return String(str || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    }
+
     function showToast(msg, isError = false) {
       const el = document.getElementById("toast");
+      if (!el) return;
       el.textContent = msg;
-      el.className = `fixed bottom-4 right-4 z-[80] max-w-sm rounded-xl border px-4 py-3 text-sm shadow-xl ${
-        isError
-          ? "border-red-400/50 bg-[#2b1418] text-red-100"
-          : "border-blue-400/40 bg-[#131b2b] text-slate-100"
+      el.className = `fixed bottom-24 right-4 z-[95] max-w-sm rounded-xl border px-4 py-3 text-sm shadow-xl ${
+        isError ? "border-red-400/50 bg-[#2b1418] text-red-100" : "border-blue-400/40 bg-[#131b2b] text-slate-100"
       }`;
       el.classList.remove("hidden");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    // IndexedDB para imagens locais
     function openMediaDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(DB_STORE)) {
-            req.result.createObjectStore(DB_STORE);
-          }
+          if (!req.result.objectStoreNames.contains(DB_STORE)) req.result.createObjectStore(DB_STORE);
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -789,74 +863,183 @@
       } catch {}
     }
 
+    function cloneCatalog(obj) {
+      return typeof structuredClone === "function" ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.catalog && parsed.catalog.blocks) {
+          if (parsed?.catalog?.blocks) {
             return {
               catalog: parsed.catalog,
-              sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
+              sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+              plans: Array.isArray(parsed.plans) ? parsed.plans : []
             };
           }
         }
       } catch {}
-      return {
-        catalog: structuredClone(DEFAULT_CATALOG),
-        sessions: []
-      };
+      return { catalog: cloneCatalog(DEFAULT_CATALOG), sessions: [], plans: [] };
     }
 
     let state = loadState();
     let activeBlock = "all";
     let selectedItemId = null;
+    let editorMode = "view";
     let draftEntries = [];
     let setRows = [{ reps: 5, hold_sec: 0, notes: "" }];
+    let collapsedGroups = new Set();
+    let pendingDeleteAction = null;
+    let editingPlanId = null;
+    let planDraftItems = [];
+    let pendingAddItem = null;
+    let planPickerStep = "block";
+    let planPickerBlockKey = "";
+    let planPickerGroupName = "";
 
-    function persist() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        showToast("Erro ao guardar no localStorage: " + err.message, true);
+    function openDeleteConfirm(title, message, onConfirm) {
+      const modal = document.getElementById("deleteConfirmModal");
+      const titleEl = document.getElementById("deleteConfirmTitle");
+      const msgEl = document.getElementById("deleteConfirmMessage");
+      if (!modal || !titleEl || !msgEl) {
+        if (typeof onConfirm === "function") onConfirm();
+        return;
       }
-      syncJsonBox();
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      pendingDeleteAction = onConfirm;
+      modal.classList.remove("hidden");
     }
+
+    function closeDeleteConfirm() {
+      pendingDeleteAction = null;
+      document.getElementById("deleteConfirmModal")?.classList.add("hidden");
+    }
+
+    document.getElementById("deleteConfirmCancelBtn")?.addEventListener("click", closeDeleteConfirm);
+    document.getElementById("deleteConfirmModal")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeDeleteConfirm();
+    });
+    document.getElementById("deleteConfirmOkBtn")?.addEventListener("click", async () => {
+      const action = pendingDeleteAction;
+      closeDeleteConfirm();
+      if (typeof action === "function") await action();
+    });
 
     function syncJsonBox() {
       const box = document.getElementById("jsonBox");
       if (box) box.value = JSON.stringify(state, null, 2);
     }
 
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) { showToast("Erro ao guardar: " + err.message, true); }
+      syncJsonBox();
+    }
+
+    function clampDifficulty(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return 3;
+      return Math.min(5, Math.max(1, Math.round(n)));
+    }
+
+    function renderDifficultyBadge(level) {
+      const lvl = clampDifficulty(level);
+      const dots = Array.from({ length: 5 }, (_, i) =>
+        `<span class="inline-block h-1.5 w-1.5 rounded-full ${i < lvl ? "bg-blue-400" : "bg-slate-600"}"></span>`
+      ).join("");
+      return `<span class="pill gap-1.5" title="Dificuldade ${lvl} de 5"><span class="inline-flex items-center gap-0.5">${dots}</span><span>${lvl}/5</span></span>`;
+    }
+
     function allItems() {
       const out = [];
-      for (const [blockKey, block] of Object.entries(state.catalog.blocks)) {
+      for (const [blockKey, block] of Object.entries(state.catalog.blocks || {})) {
         for (const item of block.items || []) {
-          out.push({ ...item, block: blockKey, _blockLabel: block.label });
+          const baseGroup = String(item.group || item.name || "Geral").trim();
+          const baseName = String(item.name || "").trim();
+          const levels = Array.isArray(item.levels) ? item.levels.map(l => String(l).trim()).filter(Boolean) : [];
+          const sameAsGroup = baseName.toLowerCase() === baseGroup.toLowerCase();
+          if (!sameAsGroup || levels.length === 0) {
+            out.push({ ...item, _sourceId: item.id, _isProgression: false, group: baseGroup, difficulty: clampDifficulty(item.difficulty ?? 3), block: blockKey, _blockLabel: block.label });
+          }
+          levels.forEach((lvl, idx) => {
+            if (lvl.toLowerCase() === baseGroup.toLowerCase()) return;
+            const detail = (item.levelDetails && item.levelDetails[idx]) || {};
+            out.push({
+              ...item,
+              id: `${item.id}__lvl-${idx}`,
+              _sourceId: item.id,
+              _levelIndex: idx,
+              _isProgression: true,
+              name: detail.name || lvl,
+              group: detail.group || baseGroup,
+              difficulty: clampDifficulty(detail.difficulty ?? item.difficulty ?? 3),
+              description: detail.description ?? item.description ?? "",
+              notes: detail.notes ?? item.notes ?? "",
+              media: detail.media || item.media,
+              auxMedia: detail.auxMedia || item.auxMedia,
+              levels: [],
+              block: blockKey,
+              _blockLabel: block.label
+            });
+          });
         }
       }
       return out.sort((a, b) => (a.order || 0) - (b.order || 0));
     }
 
     function findItemLocation(id) {
-      for (const [blockKey, block] of Object.entries(state.catalog.blocks)) {
-        const idx = (block.items || []).findIndex(i => i.id === id);
-        if (idx !== -1) return { blockKey, block, idx, item: block.items[idx] };
+      const strId = String(id || "");
+      const [rawId, lvlPart] = strId.split("__lvl-");
+      const levelIndex = lvlPart !== undefined ? Number(lvlPart) : null;
+      for (const [blockKey, block] of Object.entries(state.catalog.blocks || {})) {
+        const idx = (block.items || []).findIndex(i => i.id === rawId);
+        if (idx !== -1) {
+          return { blockKey, block, idx, item: block.items[idx], levelIndex: Number.isInteger(levelIndex) && levelIndex >= 0 ? levelIndex : null };
+        }
       }
       return null;
     }
 
-    // Navegação por abas (topo + barra inferior)
+    function getEditableCardData(loc) {
+      const item = loc.item;
+      if (loc.levelIndex !== null && Array.isArray(item.levels) && item.levels[loc.levelIndex] !== undefined) {
+        const detail = (item.levelDetails && item.levelDetails[loc.levelIndex]) || {};
+        return {
+          isProgression: true,
+          name: detail.name || item.levels[loc.levelIndex],
+          group: detail.group || item.group || "",
+          difficulty: clampDifficulty(detail.difficulty ?? item.difficulty ?? 3),
+          description: detail.description ?? item.description ?? "",
+          notes: detail.notes ?? item.notes ?? "",
+          media: detail.media || item.media || { type: "upload", idbKey: "", src: "", caption: "" },
+          auxMedia: detail.auxMedia || item.auxMedia || { name: "", idbKey: "", src: "" }
+        };
+      }
+      return {
+        isProgression: false,
+        name: item.name || "",
+        group: item.group || "",
+        difficulty: clampDifficulty(item.difficulty ?? 3),
+        description: item.description || "",
+        notes: item.notes || "",
+        media: item.media || { type: "upload", idbKey: "", src: "", caption: "" },
+        auxMedia: item.auxMedia || { name: "", idbKey: "", src: "" }
+      };
+    }
+
     function switchTab(tab) {
-      document.querySelectorAll("#navTabsTop button, #navTabsBottom button").forEach(b => {
-        b.classList.toggle("active-tab", b.dataset.tab === tab);
+      document.querySelectorAll("#navTabsTop button[data-tab], #navTabsBottom button[data-tab]").forEach(btn => {
+        btn.classList.toggle("active-tab", btn.dataset.tab === tab);
       });
-      ["catalog", "session", "history", "backup"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      ["catalog", "session", "running", "timer", "history"].forEach(t => {
+        document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== tab);
       });
-      if (tab === "session") renderSessionSelects();
+      if (tab === "session") {
+        renderPlans();
+      }
       if (tab === "history") renderHistory();
-      if (tab === "backup") syncJsonBox();
     }
 
     document.getElementById("navTabsTop")?.addEventListener("click", (e) => {
@@ -868,7 +1051,17 @@
       if (btn) switchTab(btn.dataset.tab);
     });
 
-    // Delegação fiável de clique para filtros de blocos no iOS Safari
+    function renderBlockFilters() {
+      const wrap = document.getElementById("blockFilters");
+      if (!wrap) return;
+      const blocks = Object.entries(state.catalog.blocks || {});
+      const entries = [["all", "Todos"], ...blocks.map(([k, v]) => [k, v.label || k])];
+      wrap.innerHTML = entries.map(([k, label]) =>
+        `<button type="button" class="text-xs px-3 py-1.5 ${activeBlock === k ? "active-tab" : ""}" data-block="${escapeHtml(k)}">${escapeHtml(label)}</button>`
+      ).join("");
+      document.getElementById("removeBlockBtn")?.classList.toggle("hidden", activeBlock === "all" || blocks.length <= 1);
+    }
+
     document.getElementById("blockFilters")?.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-block]");
       if (!btn) return;
@@ -876,260 +1069,250 @@
       renderCatalog();
     });
 
-    // Catálogo
-    function renderBlockFilters() {
-      const wrap = document.getElementById("blockFilters");
-      const entries = [["all", "Todos"], ...Object.entries(state.catalog.blocks).map(([k, v]) => [k, v.label])];
-      wrap.innerHTML = entries.map(([k, label]) =>
-        `<button type="button" class="text-xs px-3 py-1.5 ${activeBlock === k ? "active-tab" : ""}" data-block="${k}">${escapeHtml(label)}</button>`
-      ).join("");
+    function setEditorMode(mode, openMobileDrawer = false) {
+      editorMode = mode === "edit" ? "edit" : "view";
+      const hasSelection = Boolean(selectedItemId && findItemLocation(selectedItemId));
+      const viewEl = document.getElementById("editorView");
+      const formEl = document.getElementById("editorForm");
+      const emptyEl = document.getElementById("editorEmpty");
+      const toggleBtn = document.getElementById("toggleEditModeBtn");
+      const moveUpBtn = document.getElementById("moveUpBtn");
+      const moveDownBtn = document.getElementById("moveDownBtn");
+      const delBtn = document.getElementById("deleteItemBtn");
+      const mobileBar = document.getElementById("mobileSaveBar");
+
+      if (!hasSelection) {
+        viewEl?.classList.add("hidden");
+        formEl?.classList.add("hidden");
+        emptyEl?.classList.remove("hidden");
+        toggleBtn?.classList.add("hidden");
+        moveUpBtn?.classList.add("hidden");
+        moveDownBtn?.classList.add("hidden");
+        delBtn?.classList.add("hidden");
+        mobileBar?.classList.add("hidden");
+        return;
+      }
+
+      emptyEl?.classList.add("hidden");
+      const isEdit = editorMode === "edit";
+      viewEl?.classList.toggle("hidden", isEdit);
+      formEl?.classList.toggle("hidden", !isEdit);
+      if (toggleBtn) { toggleBtn.classList.remove("hidden"); toggleBtn.textContent = isEdit ? "Ver" : "Editar"; }
+      moveUpBtn?.classList.toggle("hidden", !isEdit);
+      moveDownBtn?.classList.toggle("hidden", !isEdit);
+      delBtn?.classList.toggle("hidden", !isEdit);
+      if (openMobileDrawer) {
+        document.getElementById("editorDrawer")?.classList.remove("closed");
+        mobileBar?.classList.toggle("hidden", !isEdit);
+      } else if (!isEdit) {
+        mobileBar?.classList.add("hidden");
+      }
+    }
+
+    async function selectItem(id, openMobileDrawer = false, preferredMode = "view") {
+      selectedItemId = id;
+      const loc = findItemLocation(id);
+      if (!loc) { setEditorMode("view", false); return; }
+      const data = getEditableCardData(loc);
+
+      document.getElementById("editorTitle").textContent = data.name;
+      const blockSel = document.getElementById("f_block");
+      blockSel.innerHTML = Object.entries(state.catalog.blocks || {}).map(([k, v]) => `<option value="${k}">${escapeHtml(v.label)}</option>`).join("");
+      blockSel.value = loc.blockKey;
+
+      const dl = document.getElementById("groupSuggestions");
+      if (dl) dl.innerHTML = [...new Set(allItems().map(i => i.group).filter(Boolean))].map(g => `<option value="${escapeHtml(g)}"></option>`).join("");
+
+      document.getElementById("f_name").value = data.name;
+      document.getElementById("f_group").value = data.group;
+      document.getElementById("f_difficulty").value = String(clampDifficulty(data.difficulty));
+      document.getElementById("f_description").value = data.description;
+      document.getElementById("f_notes").value = data.notes;
+      document.getElementById("f_media_src").value = data.media?.src || "";
+      document.getElementById("f_media_caption").value = data.media?.caption || "";
+      document.getElementById("f_file").value = "";
+      document.getElementById("f_aux_src").value = data.auxMedia?.src || "";
+      document.getElementById("f_aux_file").value = "";
+      document.getElementById("auxMediaInfo").textContent = data.auxMedia?.name ? `Ficheiro: ${data.auxMedia.name}` : (data.auxMedia?.src ? `Link: ${data.auxMedia.src}` : "Sem mídia auxiliar.");
+
+      const url = await getMediaUrl(data.media);
+      document.getElementById("previewWrap").innerHTML = url ? `<img class="preview-thumb" src="${escapeHtml(url)}" alt="Pré-visualização" />` : `<div class="preview-empty">Sem imagem capa</div>`;
+
+      const blockLabel = state.catalog.blocks?.[loc.blockKey]?.label || loc.blockKey;
+      document.getElementById("viewBlockPill").textContent = `Bloco: ${blockLabel}`;
+      document.getElementById("viewGroupPill").textContent = `Grupo: ${data.group || "Sem grupo"}`;
+      document.getElementById("viewDifficultyWrap").innerHTML = renderDifficultyBadge(data.difficulty);
+      document.getElementById("viewCoverWrap").innerHTML = url ? `<img class="preview-thumb" src="${escapeHtml(url)}" alt="${escapeHtml(data.name)}" />` : `<div class="preview-empty">Sem imagem capa</div>`;
+      const coverCaptionEl = document.getElementById("viewCoverCaption");
+      if (data.media?.caption) { coverCaptionEl.textContent = data.media.caption; coverCaptionEl.classList.remove("hidden"); }
+      else { coverCaptionEl.textContent = ""; coverCaptionEl.classList.add("hidden"); }
+      document.getElementById("viewDescription").textContent = data.description || "Sem descrição.";
+      document.getElementById("viewNotes").textContent = data.notes || "Sem anotações.";
+
+      const auxWrap = document.getElementById("viewAuxWrap");
+      const auxEmpty = document.getElementById("viewAuxEmpty");
+      const auxPreview = document.getElementById("viewAuxPreview");
+      const auxText = document.getElementById("viewAuxText");
+      const auxLink = document.getElementById("viewAuxLink");
+      const auxUrl = await getMediaUrl(data.auxMedia);
+      const auxLabel = data.auxMedia?.name || data.auxMedia?.src || "";
+      auxPreview.innerHTML = "";
+      auxLink.classList.add("hidden");
+      if (auxUrl || auxLabel) {
+        auxWrap.classList.remove("hidden");
+        auxEmpty?.classList.add("hidden");
+        auxText.textContent = auxLabel || "Ficheiro auxiliar";
+        const lowerName = String(data.auxMedia?.name || data.auxMedia?.src || "").toLowerCase();
+        if (auxUrl && (lowerName.endsWith(".mp4") || lowerName.endsWith(".webm") || lowerName.endsWith(".mov") || lowerName.includes("video"))) {
+          auxPreview.innerHTML = `<video src="${escapeHtml(auxUrl)}" controls class="w-full max-h-52 rounded-lg border border-[var(--border)] bg-black/40"></video>`;
+        } else if (auxUrl && !lowerName.endsWith(".pdf") && !lowerName.endsWith(".doc") && !lowerName.endsWith(".docx")) {
+          auxPreview.innerHTML = `<img src="${escapeHtml(auxUrl)}" alt="Mídia auxiliar" class="preview-thumb" onerror="this.remove()" />`;
+        }
+        if (auxUrl) { auxLink.href = auxUrl; auxLink.classList.remove("hidden"); }
+      } else {
+        auxWrap.classList.add("hidden");
+        auxEmpty?.classList.remove("hidden");
+      }
+
+      document.getElementById("viewMediaPanel")?.classList.remove("hidden");
+      setEditorMode(preferredMode, openMobileDrawer);
+      renderCatalog();
     }
 
     async function renderCatalog() {
       renderBlockFilters();
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
       const items = allItems().filter(it => {
         if (activeBlock !== "all" && it.block !== activeBlock) return false;
         if (!q) return true;
-        const hay = [
-          it.name, it.group, it.category, it.focus, it.description, it.notes,
-          ...(it.tags || []), ...(it.levels || [])
-        ].join(" ").toLowerCase();
-        return hay.includes(q);
+        return [it.name, it.group, it.description, it.notes, ...(it.levels || [])].join(" ").toLowerCase().includes(q);
       });
 
       const grid = document.getElementById("cardsGrid");
+      if (!grid) return;
       if (!items.length) {
-        grid.innerHTML = `<div class="panel p-6 text-center text-sm text-[var(--muted)] col-span-full">Nenhum item encontrado.</div>`;
+        grid.innerHTML = `<div class="panel p-6 text-center text-sm text-[var(--muted)]">Nenhum exercício encontrado.</div>`;
         return;
       }
 
-      const frag = document.createDocumentFragment();
+      const groupedMap = new Map();
       for (const it of items) {
-        const url = await getMediaUrl(it.media);
-        const card = document.createElement("article");
-        card.className = `panel p-3 flex flex-col gap-2 cursor-pointer transition ${it.id === selectedItemId ? "ring-2 ring-blue-400" : "hover:border-blue-400/60"}`;
-        card.innerHTML = `
-          <div class="flex items-start gap-3">
-            ${url
-              ? `<img class="thumb" src="${escapeHtml(url)}" alt="${escapeHtml(it.name)}" onerror="this.style.display='none'" />`
-              : `<div class="thumb-empty">Sem foto</div>`
-            }
-            <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex items-start justify-between gap-1.5">
-                <strong class="text-[0.9rem] leading-snug break-words">${escapeHtml(it.name)}</strong>
-                <span class="pill shrink-0">${escapeHtml(it._blockLabel)}</span>
-              </div>
-              ${(it.group || it.category) ? `<div class="text-xs text-[var(--muted)] truncate">${escapeHtml(it.group || "")}${it.category ? " · " + escapeHtml(it.category) : ""}</div>` : ""}
-              ${it.description ? `<p class="text-xs text-slate-300 line-clamp-2">${escapeHtml(it.description)}</p>` : ""}
-            </div>
-          </div>
-          ${it.levels?.length ? `<div class="flex flex-wrap gap-1">${it.levels.map(l => `<span class="pill">${escapeHtml(l)}</span>`).join("")}</div>` : ""}
-          ${it.tags?.length ? `<div class="flex flex-wrap gap-1.5">${it.tags.map(t => `<span class="text-[11px] text-blue-300">#${escapeHtml(t)}</span>`).join("")}</div>` : ""}
-        `;
-        card.onclick = () => selectItem(it.id, true);
-        frag.appendChild(card);
+        const g = it.group || "Sem grupo";
+        if (!groupedMap.has(g)) groupedMap.set(g, []);
+        groupedMap.get(g).push(it);
       }
+
       grid.innerHTML = "";
-      grid.appendChild(frag);
+      for (const [groupName, groupItems] of groupedMap.entries()) {
+        const isCollapsed = collapsedGroups.has(groupName);
+        const section = document.createElement("section");
+        section.className = "space-y-2.5";
+
+        const header = document.createElement("button");
+        header.type = "button";
+        header.className = "w-full flex items-center justify-between gap-2 border-b border-[var(--border)] pb-1.5 bg-transparent border-x-0 border-t-0 rounded-none px-0 min-h-[36px] text-left hover:border-blue-400/60";
+        header.setAttribute("aria-expanded", String(!isCollapsed));
+        header.innerHTML = `
+          <span class="flex items-center gap-2 text-sm font-bold tracking-tight text-slate-100">
+            <span class="text-xs text-[var(--muted)] transition-transform ${isCollapsed ? "-rotate-90" : ""}">▾</span>
+            <span>${escapeHtml(groupName)}</span>
+          </span>
+          <span class="pill">${groupItems.length}</span>
+        `;
+        header.addEventListener("click", () => {
+          if (collapsedGroups.has(groupName)) collapsedGroups.delete(groupName);
+          else collapsedGroups.add(groupName);
+          renderCatalog();
+        });
+        section.appendChild(header);
+
+        if (isCollapsed) { grid.appendChild(section); continue; }
+
+        const subGrid = document.createElement("div");
+        subGrid.className = "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3";
+        const frag = document.createDocumentFragment();
+
+        for (const it of groupItems) {
+          const url = await getMediaUrl(it.media);
+          const card = document.createElement("article");
+          card.className = `panel p-3.5 flex flex-col gap-2 cursor-pointer transition ${it.id === selectedItemId ? "ring-2 ring-blue-400" : "hover:border-blue-400/60"}`;
+          card.innerHTML = `
+            <div class="flex items-start gap-3">
+              ${url ? `<img class="thumb" src="${escapeHtml(url)}" alt="${escapeHtml(it.name)}" onerror="this.style.display='none'" />` : `<div class="thumb-empty">Sem foto</div>`}
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-start justify-between gap-2">
+                  <strong class="text-[0.92rem] leading-snug break-words">${escapeHtml(it.name)}</strong>
+                  ${renderDifficultyBadge(it.difficulty)}
+                </div>
+                <button type="button" class="text-xs !min-h-[30px] px-2.5 py-0.5" data-add-to-draft="${escapeHtml(it.id)}">+ Adicionar ao treino</button>
+              </div>
+            </div>
+          `;
+          card.querySelector("[data-add-to-draft]")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openAddToPlanModal(it);
+          });
+          card.onclick = () => selectItem(it.id, true, "view");
+          frag.appendChild(card);
+        }
+
+        subGrid.appendChild(frag);
+        section.appendChild(subGrid);
+        grid.appendChild(section);
+      }
     }
 
-    async function selectItem(id, openMobileDrawer = false) {
-      selectedItemId = id;
-      const loc = findItemLocation(id);
-      const form = document.getElementById("editorForm");
-      const empty = document.getElementById("editorEmpty");
-
-      if (!loc) {
-        form.classList.add("hidden");
-        empty.classList.remove("hidden");
-        return;
-      }
-
-      empty.classList.add("hidden");
-      form.classList.remove("hidden");
-      document.getElementById("editorTitle").textContent = `Editar: ${loc.item.name}`;
-      document.getElementById("editorIdLabel").textContent = `ID: ${loc.item.id}`;
-
-      const blockSel = document.getElementById("f_block");
-      blockSel.innerHTML = Object.entries(state.catalog.blocks)
-        .map(([k, v]) => `<option value="${k}">${escapeHtml(v.label)}</option>`)
-        .join("");
-      blockSel.value = loc.blockKey;
-
-      document.getElementById("f_name").value = loc.item.name || "";
-      document.getElementById("f_group").value = loc.item.group || "";
-      document.getElementById("f_category").value = loc.item.category || "";
-      document.getElementById("f_focus").value = loc.item.focus || "";
-      document.getElementById("f_tags").value = (loc.item.tags || []).join(", ");
-      document.getElementById("f_description").value = loc.item.description || "";
-      document.getElementById("f_levels").value = (loc.item.levels || []).join("\n");
-      document.getElementById("f_notes").value = loc.item.notes || "";
-      document.getElementById("f_media_src").value = loc.item.media?.src || "";
-      document.getElementById("f_media_caption").value = loc.item.media?.caption || "";
-      document.getElementById("f_file").value = "";
-
-      const url = await getMediaUrl(loc.item.media);
-      document.getElementById("previewWrap").innerHTML = url
-        ? `<img class="preview-thumb" src="${escapeHtml(url)}" alt="Pré-visualização" />`
-        : `<div class="preview-empty">Sem imagem associada</div>`;
-
-      if (openMobileDrawer) {
-        document.getElementById("editorDrawer").classList.remove("closed");
-        document.getElementById("mobileSaveBar")?.classList.remove("hidden");
-      }
-      renderCatalog();
-    }
-
-    document.getElementById("closeDrawerBtn").onclick = () => {
-      const drawer = document.getElementById("editorDrawer");
-      drawer.classList.add("closed");
-      drawer.style.pointerEvents = "none";
-      document.getElementById("mobileSaveBar")?.classList.add("hidden");
-    };
-
-    document.getElementById("editorDrawer")?.addEventListener("click", (e) => {
-      if (e.target === e.currentTarget) {
-        const drawer = e.currentTarget;
-        drawer.classList.add("closed");
-        drawer.style.pointerEvents = "none";
-        document.getElementById("mobileSaveBar")?.classList.add("hidden");
-      }
-    });
-
-    document.getElementById("editorForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    document.getElementById("openEditLayerBtn")?.addEventListener("click", () => { if (selectedItemId) selectItem(selectedItemId, true, "edit"); });
+    document.getElementById("toggleViewMediaBtn")?.addEventListener("click", () => { document.getElementById("viewMediaPanel")?.classList.toggle("hidden"); });
+    document.getElementById("toggleEditModeBtn")?.addEventListener("click", () => { if (selectedItemId) selectItem(selectedItemId, true, editorMode === "edit" ? "view" : "edit"); });
+    document.getElementById("backToViewBtn")?.addEventListener("click", () => { if (selectedItemId) selectItem(selectedItemId, false, "view"); });
+    document.getElementById("mobileBackToViewBtn")?.addEventListener("click", () => { if (selectedItemId) selectItem(selectedItemId, true, "view"); });
+    document.getElementById("viewAddToDraftBtn")?.addEventListener("click", () => {
       if (!selectedItemId) return;
       const loc = findItemLocation(selectedItemId);
       if (!loc) return;
+      const data = getEditableCardData(loc);
+      openAddToPlanModal({
+        id: selectedItemId,
+        _sourceId: loc.item.id,
+        name: data.name,
+        group: data.group,
+        block: loc.blockKey,
+        _isProgression: loc.levelIndex !== null
+      });
+    });
 
-      const item = loc.item;
-      const newBlock = document.getElementById("f_block").value;
+    document.getElementById("removeGroupBtn")?.addEventListener("click", () => {
+      const targetBlock = activeBlock !== "all" ? activeBlock : Object.keys(state.catalog.blocks || {})[0];
+      const block = state.catalog.blocks?.[targetBlock];
+      if (!block) return;
+      const groups = [...new Set((block.items || []).map(i => (i.group || "").trim()).filter(Boolean))];
+      if (!groups.length) return showToast("Não há grupos para remover neste bloco.", true);
+      const selectedGroup = findItemLocation(selectedItemId)?.item?.group || groups[groups.length - 1];
+      openDeleteConfirm("Remover grupo", `Queres mesmo apagar o grupo "${selectedGroup}" e os exercícios associados?`, () => {
+        block.items = (block.items || []).filter(i => (i.group || "").trim() !== selectedGroup);
+        if (selectedItemId && !findItemLocation(selectedItemId)) { selectedItemId = null; setEditorMode("view", false); }
+        persist();
+        renderCatalog();
+        showToast(`Grupo "${selectedGroup}" removido.`);
+      });
+    });
 
-      item.name = document.getElementById("f_name").value.trim() || item.name;
-      item.group = document.getElementById("f_group").value.trim();
-      item.category = document.getElementById("f_category").value.trim();
-      item.focus = document.getElementById("f_focus").value.trim();
-      item.tags = document.getElementById("f_tags").value.split(",").map(s => s.trim()).filter(Boolean);
-      item.description = document.getElementById("f_description").value;
-      item.levels = document.getElementById("f_levels").value.split("\n").map(s => s.trim()).filter(Boolean);
-      item.notes = document.getElementById("f_notes").value;
-
-      item.media = item.media || { type: "upload", idbKey: "", src: "", caption: "" };
-      item.media.src = document.getElementById("f_media_src").value.trim();
-      item.media.caption = document.getElementById("f_media_caption").value.trim();
-
-      const fileInput = document.getElementById("f_file");
-      if (fileInput.files && fileInput.files[0]) {
-        const key = item.media.idbKey || `img-${item.id}-${Date.now()}`;
-        try {
-          await saveMediaBlob(key, fileInput.files[0]);
-          item.media.idbKey = key;
-          item.media.type = "upload";
-        } catch {
-          showToast("Falha ao guardar imagem no IndexedDB.", true);
-        }
-      }
-
-      if (newBlock !== loc.blockKey) {
+    document.getElementById("deleteItemBtn")?.addEventListener("click", () => {
+      if (!selectedItemId) return;
+      const loc = findItemLocation(selectedItemId);
+      if (!loc) return;
+      openDeleteConfirm("Apagar exercício", `Queres mesmo apagar "${loc.item.name || "exercício"}" do catálogo?`, async () => {
+        await deleteMediaKey(loc.item.media?.idbKey);
+        await deleteMediaKey(loc.item.auxMedia?.idbKey);
         loc.block.items.splice(loc.idx, 1);
-        item.block = newBlock;
-        item.order = state.catalog.blocks[newBlock].items.length + 1;
-        state.catalog.blocks[newBlock].items.push(item);
-      }
-
-      persist();
-      await selectItem(item.id);
-      showToast("Alterações guardadas.");
-    });
-
-    document.getElementById("clearMediaBtn").onclick = async () => {
-      if (!selectedItemId) return;
-      const loc = findItemLocation(selectedItemId);
-      if (!loc) return;
-      await deleteMediaKey(loc.item.media?.idbKey);
-      loc.item.media = { type: "upload", idbKey: "", src: "", caption: "" };
-      persist();
-      await selectItem(loc.item.id);
-      showToast("Imagem removida.");
-    };
-
-    document.getElementById("addItemBtn").onclick = () => {
-      const targetBlock = activeBlock !== "all" ? activeBlock : "street_workout";
-      const list = state.catalog.blocks[targetBlock].items;
-      const newItem = {
-        id: `custom-${Date.now()}`,
-        block: targetBlock,
-        category: "custom",
-        group: "",
-        name: "Novo movimento",
-        order: list.length + 1,
-        tags: [],
-        focus: "",
-        description: "",
-        media: { type: "upload", idbKey: "", src: "", caption: "" },
-        levels: [],
-        notes: ""
-      };
-      list.push(newItem);
-      persist();
-      selectItem(newItem.id, true);
-      showToast("Novo item criado.");
-    };
-
-    document.getElementById("deleteItemBtn").onclick = async () => {
-      if (!selectedItemId) return;
-      const loc = findItemLocation(selectedItemId);
-      if (!loc) return;
-      await deleteMediaKey(loc.item.media?.idbKey);
-      loc.block.items.splice(loc.idx, 1);
-      selectedItemId = null;
-      document.getElementById("editorForm").classList.add("hidden");
-      document.getElementById("editorEmpty").classList.remove("hidden");
-      document.getElementById("editorTitle").textContent = "Seleciona um item para editar";
-      document.getElementById("editorIdLabel").textContent = "ID estável preservado no histórico";
-      document.getElementById("editorDrawer").classList.add("closed");
-      document.getElementById("mobileSaveBar")?.classList.add("hidden");
-      persist();
-      renderCatalog();
-      showToast("Item removido.");
-    };
-
-    // Cronómetro de descanso rápido (60s / 90s / 120s / reset)
-    let restRemaining = 0;
-    let restInterval = null;
-
-    function renderRestDisplay() {
-      const m = String(Math.floor(restRemaining / 60)).padStart(2, "0");
-      const s = String(restRemaining % 60).padStart(2, "0");
-      const el = document.getElementById("restTimerDisplay");
-      if (el) el.textContent = `${m}:${s}`;
-    }
-
-    function startRestTimer(seconds) {
-      clearInterval(restInterval);
-      restRemaining = seconds;
-      renderRestDisplay();
-      restInterval = setInterval(() => {
-        if (restRemaining <= 1) {
-          restRemaining = 0;
-          clearInterval(restInterval);
-          renderRestDisplay();
-          showToast("Descanso concluído.");
-          return;
-        }
-        restRemaining -= 1;
-        renderRestDisplay();
-      }, 1000);
-    }
-
-    document.querySelectorAll("[data-rest]").forEach(btn => {
-      btn.addEventListener("click", () => startRestTimer(Number(btn.dataset.rest) || 60));
-    });
-    document.getElementById("restResetBtn")?.addEventListener("click", () => {
-      clearInterval(restInterval);
-      restRemaining = 0;
-      renderRestDisplay();
+        selectedItemId = null;
+        setEditorMode("view", false);
+        document.getElementById("editorDrawer")?.classList.add("closed");
+        persist();
+        renderCatalog();
+        showToast("Exercício removido.");
+      });
     });
 
     function moveOrder(delta) {
@@ -1145,208 +1328,405 @@
       persist();
       renderCatalog();
     }
+    document.getElementById("moveUpBtn")?.addEventListener("click", () => moveOrder(-1));
+    document.getElementById("moveDownBtn")?.addEventListener("click", () => moveOrder(1));
+    document.getElementById("searchInput")?.addEventListener("input", renderCatalog);
 
-    document.getElementById("moveUpBtn").onclick = () => moveOrder(-1);
-    document.getElementById("moveDownBtn").onclick = () => moveOrder(1);
-    document.getElementById("searchInput").oninput = () => renderCatalog();
+    // Menu de ações do catálogo (⋮)
+    const catalogActionsToggleBtn = document.getElementById("catalogActionsToggleBtn");
+    const catalogActionsMenu = document.getElementById("catalogActionsMenu");
+    function closeCatalogActionsMenu() {
+      catalogActionsMenu?.classList.add("hidden");
+      catalogActionsToggleBtn?.setAttribute("aria-expanded", "false");
+    }
+    catalogActionsToggleBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = catalogActionsMenu?.classList.contains("hidden");
+      catalogActionsMenu?.classList.toggle("hidden", !willOpen);
+      catalogActionsToggleBtn.setAttribute("aria-expanded", String(Boolean(willOpen)));
+    });
+    catalogActionsMenu?.addEventListener("click", (e) => {
+      if (e.target.closest("button")) closeCatalogActionsMenu();
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#catalogActionsMenu") && !e.target.closest("#catalogActionsToggleBtn")) {
+        closeCatalogActionsMenu();
+      }
+    });
 
-    // Sessões híbridas
-    document.getElementById("s_date").value = new Date().toISOString().slice(0, 10);
+    function normalizeSearch(str) {
+      return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
 
-    function renderSetRows() {
-      const wrap = document.getElementById("c_setsBuilder");
-      wrap.innerHTML = setRows.map((row, i) => `
-        <div class="grid grid-cols-12 gap-2 items-center">
-          <input type="number" min="0" value="${row.reps}" placeholder="Reps" data-s-idx="${i}" data-field="reps" class="col-span-3" />
-          <input type="number" min="0" value="${row.hold_sec}" placeholder="Seg" data-s-idx="${i}" data-field="hold_sec" class="col-span-3" />
-          <input type="text" value="${escapeHtml(row.notes || "")}" placeholder="Nota série" data-s-idx="${i}" data-field="notes" class="col-span-4" />
-          <button type="button" class="danger col-span-2 text-xs px-2 py-2" data-rem-set="${i}">×</button>
-        </div>
+    function renderPlans() {
+      const list = document.getElementById("plansList");
+      if (!list) return;
+      const q = normalizeSearch(document.getElementById("planSearchInput")?.value || "");
+      const plans = (state.plans || []).filter(p => {
+        if (!q) return true;
+        const exNames = (p.items || []).map(i => i.name || findItemLocation(i.exerciseId)?.item?.name || "").join(" ");
+        return normalizeSearch(`${p.name} ${p.description || ""} ${exNames}`).includes(q);
+      });
+
+      if (!plans.length) {
+        list.innerHTML = `<div class="panel-2 p-4 text-xs text-[var(--muted)] col-span-full text-center">${q ? "Nenhuma ficha encontrada para a pesquisa." : "Ainda não há fichas de treino prontas. Toca em + Adicionar ficha."}</div>`;
+        return;
+      }
+
+      list.innerHTML = plans.map(p => `
+        <article class="panel-2 p-3.5 flex flex-col justify-between gap-2.5">
+          <div class="space-y-1">
+            <div class="flex items-start justify-between gap-2">
+              <strong class="text-sm text-slate-100">${escapeHtml(p.name)}</strong>
+              <span class="pill">${(p.items || []).length} ex.</span>
+            </div>
+            ${p.description ? `<p class="text-xs text-[var(--muted)] whitespace-pre-line">${escapeHtml(p.description)}</p>` : ""}
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" class="primary text-xs !min-h-[34px] flex-1" data-start-plan="${escapeHtml(p.id)}">Iniciar</button>
+            <button type="button" class="text-xs !min-h-[34px]" data-edit-plan="${escapeHtml(p.id)}">Editar</button>
+            <button type="button" class="danger text-xs !min-h-[34px]" data-del-plan="${escapeHtml(p.id)}">Apagar</button>
+          </div>
+        </article>
       `).join("");
 
-      wrap.querySelectorAll("[data-s-idx]").forEach(input => {
-        input.oninput = () => {
-          const idx = Number(input.dataset.sIdx);
-          const field = input.dataset.field;
-          if (!setRows[idx]) return;
-          setRows[idx][field] = field === "notes" ? input.value : (Number(input.value) || 0);
-        };
+      list.querySelectorAll("[data-start-plan]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const plan = (state.plans || []).find(p => p.id === btn.dataset.startPlan);
+          if (!plan) return;
+          document.getElementById("s_title").value = plan.name;
+          draftEntries = (plan.items || []).map(it => ({
+            entry_id: "ent-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+            kind: "calisthenics",
+            item_id: it.exerciseId,
+            item_name_snapshot: it.name || findItemLocation(it.exerciseId)?.item?.name || "Exercício",
+            block_snapshot: it.block || "",
+            level_snapshot: it.isProgression ? (it.name || "") : "",
+            sets: [{ reps: 5, hold_sec: 0, notes: "" }]
+          }));
+          renderDraft();
+          showToast(`Ficha "${plan.name}" carregada no rascunho.`);
+        });
       });
 
-      wrap.querySelectorAll("[data-rem-set]").forEach(btn => {
-        btn.onclick = () => {
-          if (setRows.length <= 1) return;
-          setRows.splice(Number(btn.dataset.remSet), 1);
-          renderSetRows();
-        };
+      list.querySelectorAll("[data-edit-plan]").forEach(btn => {
+        btn.addEventListener("click", () => openPlanEditor(btn.dataset.editPlan));
+      });
+
+      list.querySelectorAll("[data-del-plan]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const plan = (state.plans || []).find(p => p.id === btn.dataset.delPlan);
+          if (!plan) return;
+          openDeleteConfirm("Apagar ficha", `Queres mesmo apagar a ficha "${plan.name}"?`, () => {
+            state.plans = (state.plans || []).filter(p => p.id !== plan.id);
+            persist();
+            renderPlans();
+            showToast("Ficha apagada.");
+          });
+        });
       });
     }
 
-    document.getElementById("addSetRowBtn").onclick = () => {
-      const last = setRows[setRows.length - 1] || { reps: 5, hold_sec: 0, notes: "" };
-      setRows.push({ ...last });
-      renderSetRows();
-    };
-
-    function updatePacePreview() {
-      const dist = Number(document.getElementById("r_dist").value) || 0;
-      const mins = Number(document.getElementById("r_min").value) || 0;
-      const el = document.getElementById("r_pacePreview");
-      if (dist > 0 && mins > 0) {
-        const secPerKm = Math.round((mins * 60) / dist);
-        const m = Math.floor(secPerKm / 60);
-        const s = String(secPerKm % 60).padStart(2, "0");
-        el.textContent = `Ritmo médio: ${m}:${s} min/km`;
+    function openPlanEditor(planId = null) {
+      editingPlanId = planId;
+      const panel = document.getElementById("planEditorPanel");
+      if (planId) {
+        const plan = (state.plans || []).find(p => p.id === planId);
+        document.getElementById("planEditorTitle").textContent = "Editar ficha";
+        document.getElementById("planNameInput").value = plan?.name || "";
+        document.getElementById("planDescInput").value = plan?.description || "";
+        planDraftItems = (plan?.items || []).map(x => ({ ...x }));
       } else {
-        el.textContent = "Ritmo médio: —";
+        document.getElementById("planEditorTitle").textContent = "Nova ficha";
+        document.getElementById("planNameInput").value = "";
+        document.getElementById("planDescInput").value = "";
+        planDraftItems = [];
       }
-    }
-    document.getElementById("r_dist").oninput = updatePacePreview;
-    document.getElementById("r_min").oninput = updatePacePreview;
-
-    function renderSessionSelects() {
-      const items = allItems();
-      const opts = items.map(i => `<option value="${escapeHtml(i.id)}">${escapeHtml(i._blockLabel)} — ${escapeHtml(i.name)}</option>`).join("");
-      document.getElementById("c_item").innerHTML = opts;
-      document.getElementById("r_item").innerHTML = `<option value="">(Corrida livre)</option>` + opts;
-      renderSetRows();
-      renderDraft();
+      renderPlanDraftItems();
+      panel?.classList.remove("hidden");
+      panel?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function renderDraft() {
-      const el = document.getElementById("draftEntries");
-      if (!draftEntries.length) {
-        el.innerHTML = `<p class="text-sm text-[var(--muted)]">Nenhuma entrada no rascunho.</p>`;
+    function closePlanEditor() {
+      editingPlanId = null;
+      planDraftItems = [];
+      document.getElementById("planEditorPanel")?.classList.add("hidden");
+    }
+
+    function renderPlanDraftItems() {
+      const box = document.getElementById("planDraftItemsList");
+      if (!box) return;
+      if (!planDraftItems.length) {
+        box.innerHTML = `<p class="text-xs text-[var(--muted)]">Nenhum exercício adicionado à ficha ainda.</p>`;
         return;
       }
-      el.innerHTML = draftEntries.map((e, idx) => {
-        if (e.kind === "running") {
-          const pace = e.run.avg_pace_sec_per_km || 0;
-          const paceStr = pace ? `${Math.floor(pace / 60)}:${String(pace % 60).padStart(2, "0")}/km` : "—";
-          return `
-            <div class="panel-2 p-3 flex items-start justify-between gap-2 text-xs">
-              <div>
-                <strong>Corrida</strong> · ${e.run.distance_km} km · ${(e.run.duration_sec / 60).toFixed(1)} min · ${paceStr}
-                <div class="text-[var(--muted)]">Bloco: ${escapeHtml(e.item_name_snapshot || "Livre")}</div>
-              </div>
-              <button type="button" class="danger px-2 py-1" onclick="removeDraft(${idx})">×</button>
-            </div>
-          `;
-        }
-        return `
-          <div class="panel-2 p-3 flex items-start justify-between gap-2 text-xs">
-            <div>
-              <strong>${escapeHtml(e.item_name_snapshot)}</strong> ${e.level_snapshot ? `<span class="pill">${escapeHtml(e.level_snapshot)}</span>` : ""}
-              <div class="text-[var(--muted)] mt-1">${e.sets.map(s => `${s.reps || 0} reps / ${s.hold_sec || 0}s`).join(" · ")}</div>
-            </div>
-            <button type="button" class="danger px-2 py-1" onclick="removeDraft(${idx})">×</button>
+      box.innerHTML = planDraftItems.map((it, idx) => `
+        <div class="panel px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <strong class="truncate block">${escapeHtml(it.name || findItemLocation(it.exerciseId)?.item?.name || "Exercício")}</strong>
+            <span class="text-[var(--muted)]">${escapeHtml(it.sets || 3)} séries · ${escapeHtml(it.reps || "10-12")} reps${it.group ? ` · ${escapeHtml(it.group)}` : ""}</span>
           </div>
-        `;
-      }).join("");
+          <button type="button" class="danger !min-h-[30px] px-2 py-0.5 shrink-0" data-rm-plan-item="${idx}">×</button>
+        </div>
+      `).join("");
+      box.querySelectorAll("[data-rm-plan-item]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          planDraftItems.splice(Number(btn.dataset.rmPlanItem), 1);
+          renderPlanDraftItems();
+        });
+      });
     }
 
-    window.removeDraft = (idx) => {
-      draftEntries.splice(idx, 1);
-      renderDraft();
-    };
+    function openAddToPlanModal(item) {
+      if (!item) return;
+      pendingAddItem = item;
+      document.getElementById("addToPlanExerciseName").textContent = item.name || "Exercício";
+      document.getElementById("addModalSets").value = "3";
+      document.getElementById("addModalReps").value = "10-12";
+      document.getElementById("newPlanFromModalName").value = "";
 
-    document.getElementById("addCalEntryBtn").onclick = () => {
-      const id = document.getElementById("c_item").value;
-      const loc = findItemLocation(id);
-      if (!loc) return;
-      draftEntries.push({
-        entry_id: "ent-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-        kind: "calisthenics",
-        item_id: id,
-        item_name_snapshot: loc.item.name,
-        block_snapshot: loc.blockKey,
-        level_snapshot: document.getElementById("c_level").value.trim(),
-        sets: structuredClone(setRows)
-      });
-      renderDraft();
-      showToast("Calistenia adicionada ao rascunho.");
-    };
+      const list = document.getElementById("addToPlanExistingList");
+      const plans = state.plans || [];
+      list.innerHTML = plans.length
+        ? plans.map(p => `
+            <button type="button" class="w-full text-left text-xs flex items-center justify-between !min-h-[40px]" data-add-existing-plan="${escapeHtml(p.id)}">
+              <span class="truncate font-medium">${escapeHtml(p.name)}</span>
+              <span class="pill shrink-0">${(p.items || []).length} ex.</span>
+            </button>
+          `).join("")
+        : `<p class="text-xs text-[var(--muted)] py-1">Ainda não tens fichas criadas.</p>`;
 
-    document.getElementById("addRunEntryBtn").onclick = () => {
-      const id = document.getElementById("r_item").value;
-      const loc = id ? findItemLocation(id) : null;
-      const dist = Number(document.getElementById("r_dist").value) || 0;
-      const durSec = Math.round((Number(document.getElementById("r_min").value) || 0) * 60);
-      if (dist <= 0 || durSec <= 0) {
-        showToast("Indica distância e duração válidas.", true);
-        return;
-      }
-      draftEntries.push({
-        entry_id: "ent-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-        kind: "running",
-        item_id: id || null,
-        item_name_snapshot: loc ? loc.item.name : "Corrida livre",
-        block_snapshot: loc ? loc.blockKey : null,
-        level_snapshot: "",
-        run: {
-          distance_km: dist,
-          duration_sec: durSec,
-          avg_pace_sec_per_km: Math.round(durSec / dist),
-          elevation_gain_m: Number(document.getElementById("r_elev").value) || 0,
-          avg_hr: Number(document.getElementById("r_hr").value) || 0
-        }
+      list.querySelectorAll("[data-add-existing-plan]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const plan = (state.plans || []).find(p => p.id === btn.dataset.addExistingPlan);
+          if (!plan || !pendingAddItem) return;
+          plan.items = Array.isArray(plan.items) ? plan.items : [];
+          plan.items.push({
+            exerciseId: pendingAddItem._sourceId || pendingAddItem.id,
+            name: pendingAddItem.name,
+            group: pendingAddItem.group || "",
+            block: pendingAddItem.block || "",
+            isProgression: Boolean(pendingAddItem._isProgression),
+            sets: Math.max(1, Number(document.getElementById("addModalSets").value) || 3),
+            reps: (document.getElementById("addModalReps").value || "10-12").trim()
+          });
+          persist();
+          renderPlans();
+          document.getElementById("addToPlanModal").classList.add("hidden");
+          showToast(`"${pendingAddItem.name}" adicionado a "${plan.name}".`);
+        });
       });
-      renderDraft();
-      showToast("Corrida adicionada ao rascunho.");
-    };
 
-    document.getElementById("saveSessionBtn").onclick = () => {
-      if (!draftEntries.length) {
-        showToast("Adiciona pelo menos uma entrada antes de guardar.", true);
-        return;
-      }
-      state.sessions.unshift({
-        session_id: "ses-" + Date.now(),
-        date: document.getElementById("s_date").value || new Date().toISOString().slice(0, 10),
-        title: document.getElementById("s_title").value.trim() || "Sessão",
-        rpe: Number(document.getElementById("s_rpe").value) || 7,
-        notes: document.getElementById("s_notes").value.trim(),
-        entries: structuredClone(draftEntries)
+      document.getElementById("addToPlanModal").classList.remove("hidden");
+    }
+
+    document.getElementById("closeAddToPlanBtn")?.addEventListener("click", () => {
+      document.getElementById("addToPlanModal")?.classList.add("hidden");
+    });
+    document.getElementById("addToPlanModal")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.add("hidden");
+    });
+
+    document.getElementById("createPlanWithExerciseBtn")?.addEventListener("click", () => {
+      if (!pendingAddItem) return;
+      const name = (document.getElementById("newPlanFromModalName").value || "").trim() || `Ficha ${pendingAddItem.name}`;
+      state.plans = Array.isArray(state.plans) ? state.plans : [];
+      state.plans.unshift({
+        id: "plan-" + Date.now(),
+        name,
+        description: "",
+        items: [{
+          exerciseId: pendingAddItem._sourceId || pendingAddItem.id,
+          name: pendingAddItem.name,
+          group: pendingAddItem.group || "",
+          block: pendingAddItem.block || "",
+          isProgression: Boolean(pendingAddItem._isProgression),
+          sets: Math.max(1, Number(document.getElementById("addModalSets").value) || 3),
+          reps: (document.getElementById("addModalReps").value || "10-12").trim()
+        }]
       });
-      draftEntries = [];
-      document.getElementById("s_title").value = "";
-      document.getElementById("s_notes").value = "";
       persist();
-      renderDraft();
-      showToast("Sessão guardada no histórico.");
-    };
+      renderPlans();
+      document.getElementById("addToPlanModal").classList.add("hidden");
+      showToast(`Ficha "${name}" criada.`);
+    });
 
-    // Gráficos SVG nativos
+    function renderPlanExPicker() {
+      const list = document.getElementById("planExPickerList");
+      const title = document.getElementById("planExPickerTitle");
+      const crumb = document.getElementById("planExPickerBreadcrumb");
+      const backBtn = document.getElementById("planExPickerBackBtn");
+      if (!list || !title || !crumb || !backBtn) return;
+
+      if (planPickerStep === "block") {
+        title.textContent = "Escolher bloco";
+        crumb.textContent = "Passo 1 de 3";
+        backBtn.classList.add("hidden");
+        const blocks = Object.entries(state.catalog.blocks || {});
+        list.innerHTML = blocks.map(([k, b]) => `
+          <button type="button" class="w-full text-left text-xs flex items-center justify-between !min-h-[42px]" data-pick-block="${escapeHtml(k)}">
+            <strong>${escapeHtml(b.label || k)}</strong>
+            <span class="text-[var(--muted)]">→</span>
+          </button>
+        `).join("");
+        list.querySelectorAll("[data-pick-block]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            planPickerBlockKey = btn.dataset.pickBlock;
+            planPickerStep = "group";
+            renderPlanExPicker();
+          });
+        });
+      } else if (planPickerStep === "group") {
+        const block = state.catalog.blocks?.[planPickerBlockKey];
+        const groups = [...new Set(allItems().filter(it => it.block === planPickerBlockKey).map(it => it.group || "Sem grupo"))];
+        title.textContent = "Escolher grupo";
+        crumb.textContent = `${block?.label || planPickerBlockKey} · Passo 2 de 3`;
+        backBtn.classList.remove("hidden");
+        list.innerHTML = groups.length
+          ? groups.map(g => {
+              const count = allItems().filter(it => it.block === planPickerBlockKey && (it.group || "Sem grupo") === g).length;
+              return `
+                <button type="button" class="w-full text-left text-xs flex items-center justify-between !min-h-[42px]" data-pick-group="${escapeHtml(g)}">
+                  <strong>${escapeHtml(g)}</strong>
+                  <span class="pill">${count}</span>
+                </button>
+              `;
+            }).join("")
+          : `<p class="text-xs text-[var(--muted)] py-4 text-center">Sem grupos neste bloco.</p>`;
+        list.querySelectorAll("[data-pick-group]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            planPickerGroupName = btn.dataset.pickGroup;
+            planPickerStep = "exercise";
+            renderPlanExPicker();
+          });
+        });
+      } else {
+        const block = state.catalog.blocks?.[planPickerBlockKey];
+        const items = allItems().filter(it => it.block === planPickerBlockKey && (it.group || "Sem grupo") === planPickerGroupName);
+        title.textContent = "Escolher exercício";
+        crumb.textContent = `${block?.label || ""} → ${planPickerGroupName} · Passo 3 de 3`;
+        backBtn.classList.remove("hidden");
+        list.innerHTML = items.length
+          ? items.map(it => `
+              <button type="button" class="w-full text-left text-xs flex items-center justify-between gap-2 !min-h-[42px]" data-pick-plan-ex="${escapeHtml(it.id)}">
+                <strong class="truncate">${escapeHtml(it.name)}</strong>
+                <span class="pill shrink-0">+ Adicionar</span>
+              </button>
+            `).join("")
+          : `<p class="text-xs text-[var(--muted)] py-4 text-center">Sem exercícios neste grupo.</p>`;
+        list.querySelectorAll("[data-pick-plan-ex]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const picked = allItems().find(x => x.id === btn.dataset.pickPlanEx);
+            if (!picked) return;
+            const sets = Math.max(1, Number(document.getElementById("planPickerSetsInput")?.value) || 3);
+            const reps = (document.getElementById("planPickerRepsInput")?.value || "10-12").trim();
+            planDraftItems.push({
+              exerciseId: picked._sourceId || picked.id,
+              name: picked.name,
+              group: picked.group,
+              block: picked.block,
+              isProgression: Boolean(picked._isProgression),
+              sets,
+              reps
+            });
+            renderPlanDraftItems();
+            showToast(`"${picked.name}" (${sets}x ${reps}) adicionado à ficha.`);
+          });
+        });
+      }
+    }
+
+    document.getElementById("planSearchInput")?.addEventListener("input", renderPlans);
+    document.getElementById("addPlanBtn")?.addEventListener("click", () => openPlanEditor(null));
+    document.getElementById("closePlanEditorBtn")?.addEventListener("click", closePlanEditor);
+    document.getElementById("openPlanExPickerBtn")?.addEventListener("click", () => {
+      planPickerStep = "block";
+      planPickerBlockKey = "";
+      planPickerGroupName = "";
+      renderPlanExPicker();
+      document.getElementById("planExPickerModal")?.classList.remove("hidden");
+    });
+    document.getElementById("planExPickerBackBtn")?.addEventListener("click", () => {
+      if (planPickerStep === "exercise") planPickerStep = "group";
+      else if (planPickerStep === "group") planPickerStep = "block";
+      renderPlanExPicker();
+    });
+    document.getElementById("closePlanExPickerBtn")?.addEventListener("click", () => {
+      document.getElementById("planExPickerModal")?.classList.add("hidden");
+    });
+    document.getElementById("planExPickerModal")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.add("hidden");
+    });
+    document.getElementById("planExSearchInput")?.addEventListener("input", renderPlanExPicker);
+
+    document.getElementById("savePlanBtn")?.addEventListener("click", () => {
+      const name = (document.getElementById("planNameInput")?.value || "").trim();
+      const description = (document.getElementById("planDescInput")?.value || "").trim();
+      if (!name) return showToast("Dá um nome à ficha.", true);
+      state.plans = Array.isArray(state.plans) ? state.plans : [];
+      if (editingPlanId) {
+        const plan = state.plans.find(p => p.id === editingPlanId);
+        if (plan) {
+          plan.name = name;
+          plan.description = description;
+          plan.items = [...planDraftItems];
+        }
+      } else {
+        state.plans.unshift({
+          id: "plan-" + Date.now(),
+          name,
+          description,
+          items: [...planDraftItems]
+        });
+      }
+      persist();
+      renderPlans();
+      closePlanEditor();
+      showToast("Ficha guardada.");
+    });
+
+    function renderDraft() {}
+
+    document.getElementById("saveRunTabBtn")?.addEventListener("click", () => {
+      const dist = Number(String(document.getElementById("runTabDistance")?.value || "").replace(",", ".")) || 0;
+      const mins = Number(String(document.getElementById("runTabDuration")?.value || "").replace(",", ".")) || 0;
+      const hr = Number(document.getElementById("runTabHr")?.value || 0) || 0;
+      const notes = (document.getElementById("runTabNotes")?.value || "").trim();
+      if (dist <= 0 || mins <= 0) return showToast("Indica distância e tempo válidos.", true);
+      const durSec = Math.round(mins * 60);
+      state.sessions.unshift({ session_id: "ses-" + Date.now(), date: new Date().toISOString().slice(0, 10), title: `Corrida ${dist} km`, rpe: 7, notes, entries: [{ entry_id: "ent-" + Date.now(), kind: "running", run: { distance_km: dist, duration_sec: durSec, avg_pace_sec_per_km: Math.round(durSec / dist), elevation_gain_m: 0, avg_hr: hr } }] });
+      persist();
+      showToast("Corrida guardada no histórico.");
+    });
+
+    let mainTimerRunning = false, mainTimerStart = 0, mainTimerElapsed = 0, mainTimerRaf = null, mainTimerLaps = [];
+    function formatMainTimer(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      return `${String(Math.floor(totalSec / 60)).padStart(2, "0")}:${String(totalSec % 60).padStart(2, "0")}.${Math.floor((ms % 1000) / 100)}`;
+    }
+    function tickMainTimer() {
+      const current = mainTimerElapsed + (mainTimerRunning ? performance.now() - mainTimerStart : 0);
+      const el = document.getElementById("mainTimerDisplay");
+      if (el) el.textContent = formatMainTimer(current);
+      if (mainTimerRunning) mainTimerRaf = requestAnimationFrame(tickMainTimer);
+    }
+    document.getElementById("mainTimerStart")?.addEventListener("click", () => { if (!mainTimerRunning) { mainTimerStart = performance.now(); mainTimerRunning = true; tickMainTimer(); } });
+    document.getElementById("mainTimerPause")?.addEventListener("click", () => { if (mainTimerRunning) { mainTimerElapsed += performance.now() - mainTimerStart; mainTimerRunning = false; cancelAnimationFrame(mainTimerRaf); tickMainTimer(); } });
+    document.getElementById("mainTimerLap")?.addEventListener("click", () => {
+      mainTimerLaps.unshift(formatMainTimer(mainTimerElapsed + (mainTimerRunning ? performance.now() - mainTimerStart : 0)));
+      document.getElementById("mainTimerLaps").innerHTML = mainTimerLaps.map((t, i) => `<div class="panel-2 px-3 py-1.5 text-xs flex justify-between"><span>Volta ${mainTimerLaps.length - i}</span><strong class="font-mono">${t}</strong></div>`).join("");
+    });
+    document.getElementById("mainTimerReset")?.addEventListener("click", () => { mainTimerRunning = false; cancelAnimationFrame(mainTimerRaf); mainTimerElapsed = 0; mainTimerLaps = []; document.getElementById("mainTimerLaps").innerHTML = ""; document.getElementById("mainTimerDisplay").textContent = "00:00.0"; });
+
     function renderBarSvg(containerId, labels, values, color, unit) {
       const wrap = document.getElementById(containerId);
-      if (!values.length) {
-        wrap.innerHTML = `<p class="text-xs text-[var(--muted)] py-6 text-center">Sem dados ainda.</p>`;
-        return;
-      }
-      const maxVal = Math.max(...values, 1);
-      const barW = 36;
-      const gap = 16;
-      const width = Math.max(320, values.length * (barW + gap) + 40);
-      const height = 180;
-      const chartH = 126;
-
+      if (!values.length) { wrap.innerHTML = `<p class="text-xs text-[var(--muted)] py-6 text-center">Sem dados ainda.</p>`; return; }
+      const maxVal = Math.max(...values, 1), barW = 36, gap = 16, width = Math.max(320, values.length * (barW + gap) + 40), height = 180, chartH = 126;
       const bars = values.map((v, i) => {
-        const h = Math.round((v / maxVal) * chartH);
-        const x = 24 + i * (barW + gap);
-        const y = chartH - h + 16;
-        return `
-          <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${color}" opacity="0.88" />
-          <text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" fill="#eef3fa" font-size="10">${v}</text>
-          <text x="${x + barW / 2}" y="${height - 10}" text-anchor="middle" fill="#97a5ba" font-size="10">${escapeHtml(labels[i])}</text>
-        `;
+        const h = Math.round((v / maxVal) * chartH), x = 24 + i * (barW + gap), y = chartH - h + 16;
+        return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${color}" opacity="0.88" /><text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" fill="#eef3fa" font-size="10">${v}</text><text x="${x + barW / 2}" y="${height - 10}" text-anchor="middle" fill="#97a5ba" font-size="10">${escapeHtml(labels[i])}</text>`;
       }).join("");
-
-      wrap.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto" role="img" aria-label="Gráfico ${unit}">
-          <line x1="16" y1="${chartH + 16}" x2="${width - 10}" y2="${chartH + 16}" stroke="#2a3447" stroke-width="1" />
-          ${bars}
-        </svg>
-      `;
+      wrap.innerHTML = `<svg viewBox="0 0 ${width} ${height}" class="w-full h-auto" role="img" aria-label="Gráfico ${unit}"><line x1="16" y1="${chartH + 16}" x2="${width - 10}" y2="${chartH + 16}" stroke="#2a3447" stroke-width="1" />${bars}</svg>`;
     }
 
     function renderHistory() {
@@ -1354,104 +1734,79 @@
       for (const s of state.sessions) {
         for (const e of s.entries || []) {
           if (e.kind === "running") totalKm += Number(e.run?.distance_km || 0);
-          else for (const st of e.sets || []) {
-            totalReps += Number(st.reps || 0);
-            totalHold += Number(st.hold_sec || 0);
-          }
+          else for (const st of e.sets || []) { totalReps += Number(st.reps || 0); totalHold += Number(st.hold_sec || 0); }
         }
       }
-
       document.getElementById("kpiGrid").innerHTML = `
         <div class="panel p-3.5"><div class="text-xs text-[var(--muted)]">Sessões</div><div class="text-2xl font-bold mt-1">${state.sessions.length}</div></div>
         <div class="panel p-3.5"><div class="text-xs text-[var(--muted)]">Reps acumuladas</div><div class="text-2xl font-bold mt-1">${totalReps}</div></div>
         <div class="panel p-3.5"><div class="text-xs text-[var(--muted)]">Tempo isométrico (s)</div><div class="text-2xl font-bold mt-1">${totalHold}</div></div>
         <div class="panel p-3.5"><div class="text-xs text-[var(--muted)]">Km corrida</div><div class="text-2xl font-bold mt-1">${totalKm.toFixed(1)}</div></div>
       `;
-
       const recent = [...state.sessions].reverse().slice(-10);
-      const labels = recent.map(s => (s.date || "").slice(5));
-      const repsSeries = recent.map(s => (s.entries || []).reduce((acc, e) => acc + (e.sets || []).reduce((a, st) => a + (Number(st.reps) || 0), 0), 0));
-      const kmSeries = recent.map(s => Number((s.entries || []).reduce((acc, e) => acc + (e.kind === "running" ? (Number(e.run?.distance_km) || 0) : 0), 0).toFixed(1)));
-
-      renderBarSvg("chartRepsWrap", labels, repsSeries, "#4f8cff", "reps");
-      renderBarSvg("chartRunWrap", labels, kmSeries, "#22c55e", "km");
+      renderBarSvg("chartRepsWrap", recent.map(s => (s.date || "").slice(5)), recent.map(s => (s.entries || []).reduce((acc, e) => acc + (e.sets || []).reduce((a, st) => a + (Number(st.reps) || 0), 0), 0)), "#4f8cff", "reps");
+      renderBarSvg("chartRunWrap", recent.map(s => (s.date || "").slice(5)), recent.map(s => Number((s.entries || []).reduce((acc, e) => acc + (e.kind === "running" ? (Number(e.run?.distance_km) || 0) : 0), 0).toFixed(1))), "#22c55e", "km");
 
       const list = document.getElementById("historyList");
-      if (!state.sessions.length) {
-        list.innerHTML = `<p class="text-sm text-[var(--muted)]">Ainda não há sessões guardadas.</p>`;
-        return;
-      }
-
+      if (!state.sessions.length) { list.innerHTML = `<p class="text-sm text-[var(--muted)]">Ainda não há sessões guardadas.</p>`; return; }
       list.innerHTML = state.sessions.map(s => `
         <article class="panel-2 p-3.5 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 flex-wrap">
-              <strong class="text-sm">${escapeHtml(s.date)} · ${escapeHtml(s.title)}</strong>
-              <span class="pill">RPE ${escapeHtml(s.rpe)}</span>
-            </div>
-            <button type="button" class="danger text-xs px-2.5 py-1" onclick="deleteSession('${escapeHtml(s.session_id)}')">Apagar</button>
+            <div class="flex items-center gap-2 flex-wrap"><strong class="text-sm">${escapeHtml(s.date)} · ${escapeHtml(s.title)}</strong><span class="pill">RPE ${escapeHtml(s.rpe)}</span></div>
+            <button type="button" class="danger text-xs px-2.5 py-1" data-del-session="${escapeHtml(s.session_id)}">Apagar</button>
           </div>
           ${s.notes ? `<p class="text-xs text-[var(--muted)]">${escapeHtml(s.notes)}</p>` : ""}
           <div class="space-y-1 text-xs text-slate-300">
-            ${(s.entries || []).map(e => {
-              if (e.kind === "running") {
-                const p = e.run?.avg_pace_sec_per_km || 0;
-                const pStr = p ? `${Math.floor(p / 60)}:${String(p % 60).padStart(2, "0")}/km` : "—";
-                return `<div>Corrida: ${e.run?.distance_km || 0} km · ${((e.run?.duration_sec || 0) / 60).toFixed(1)} min · ritmo ${pStr} · +${e.run?.elevation_gain_m || 0}m</div>`;
-              }
-              return `<div>${escapeHtml(e.item_name_snapshot)}: ${(e.sets || []).map(st => `${st.reps || 0} reps / ${st.hold_sec || 0}s`).join(" · ")}</div>`;
-            }).join("")}
+            ${(s.entries || []).map(e => e.kind === "running"
+              ? `<div>Corrida: ${e.run?.distance_km || 0} km · ${((e.run?.duration_sec || 0) / 60).toFixed(1)} min</div>`
+              : `<div>${escapeHtml(e.item_name_snapshot)}: ${(e.sets || []).map(st => `${st.reps || 0} reps / ${st.hold_sec || 0}s`).join(" · ")}</div>`
+            ).join("")}
           </div>
         </article>
       `).join("");
+
+      list.querySelectorAll("[data-del-session]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sid = btn.dataset.delSession;
+          const session = state.sessions.find(x => x.session_id === sid);
+          openDeleteConfirm("Apagar sessão", `Queres mesmo remover a sessão "${session?.title || sid}" do histórico?`, () => {
+            state.sessions = state.sessions.filter(x => x.session_id !== sid);
+            persist();
+            renderHistory();
+            showToast("Sessão removida.");
+          });
+        });
+      });
     }
 
-    window.deleteSession = (sessionId) => {
-      state.sessions = state.sessions.filter(s => s.session_id !== sessionId);
-      persist();
-      renderHistory();
-      showToast("Sessão removida.");
-    };
-
-    // Backup / JSON
-    document.getElementById("exportJsonBtn").onclick = () => {
+    document.getElementById("exportJsonBtn")?.addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `calistenia-corrida-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       showToast("JSON exportado.");
-    };
+    });
 
-    document.getElementById("importJsonBtn").onclick = () => {
+    document.getElementById("importJsonBtn")?.addEventListener("click", () => {
       try {
         const parsed = JSON.parse(document.getElementById("jsonBox").value);
-        if (!parsed || !parsed.catalog || !parsed.catalog.blocks) {
-          throw new Error("Estrutura inválida (falta catalog.blocks)");
-        }
-        state = {
-          catalog: parsed.catalog,
-          sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
-        };
+        if (!parsed?.catalog?.blocks) throw new Error("Estrutura inválida");
+        state = { catalog: parsed.catalog, sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [] };
         persist();
         renderCatalog();
-        showToast("Estado importado com sucesso.");
-      } catch (err) {
-        showToast("JSON inválido: " + err.message, true);
-      }
-    };
+        showToast("JSON importado.");
+      } catch (err) { showToast("JSON inválido: " + err.message, true); }
+    });
 
-    document.getElementById("resetDefaultBtn").onclick = () => {
-      state.catalog = structuredClone(DEFAULT_CATALOG);
+    document.getElementById("resetDefaultBtn")?.addEventListener("click", () => {
+      state.catalog = cloneCatalog(DEFAULT_CATALOG);
       selectedItemId = null;
-      document.getElementById("editorForm").classList.add("hidden");
-      document.getElementById("editorEmpty").classList.remove("hidden");
       persist();
       renderCatalog();
-      showToast("Catálogo reposto para o padrão (sessões mantidas).");
-    };
+      showToast("Catálogo reposto.");
+    });
 
-    // Inicialização
     renderCatalog();
     syncJsonBox();
   </script>
