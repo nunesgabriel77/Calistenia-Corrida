@@ -8,7 +8,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Cal & Corrida" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./logo.jpg" />
+  <link id="faviconIcon" rel="icon" type="image/jpeg" href="./logo.jpg" />
   <link id="pwaManifest" rel="manifest" href="./manifest.json" />
   <title>Calistenia &amp; Corrida</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -672,13 +673,6 @@
     const DB_NAME = "cal_run_hub_media_db";
     const DB_STORE = "images";
     const IOS_BANNER_DISMISSED_KEY = "cal_run_ios_banner_dismissed_v1";
-
-    (function setupPwaMeta() {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="#0c0f14"/><rect x="14" y="14" width="152" height="152" rx="30" fill="#141922" stroke="#4f8cff" stroke-width="4"/><path d="M36 122L72 62L98 102L144 54" stroke="#eef3fa" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
-      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-      const appleIcon = document.getElementById("appleTouchIcon");
-      if (appleIcon) appleIcon.href = iconUrl;
-    })();
 
     (function setupIosBanner() {
       const ua = navigator.userAgent || "";
