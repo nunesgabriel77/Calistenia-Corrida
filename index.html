@@ -236,13 +236,14 @@
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
-        padding: calc(96px + var(--safe-top)) 10px calc(76px + var(--safe-bottom));
+        padding: calc(96px + var(--safe-top)) 10px calc(88px + var(--safe-bottom));
       }
       .editor-drawer.closed { display: none; pointer-events: none; z-index: -1; }
       .editor-sheet {
         height: auto;
         max-height: 100%;
         border-radius: 18px;
+        margin-bottom: 4px;
       }
       .editor-scroll {
         padding: 6px 4px 56px;
@@ -309,23 +310,22 @@
   </div>
 
   <header class="ios-header sticky top-0 z-20 border-b border-[var(--border)] bg-[#0c0f14]/90 backdrop-blur-md">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pb-3">
-      <div class="flex items-center gap-2.5">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 pb-3">
+      <div class="flex items-center gap-2.5 shrink-0">
         <div class="grid h-9 w-9 place-items-center rounded-xl bg-blue-500/20 text-blue-400" aria-hidden="true">
           <svg viewBox="0 0 36 36" class="h-6 w-6" fill="none">
             <rect x="3" y="3" width="30" height="30" rx="8" stroke="currentColor" stroke-width="2.2" />
             <path d="M9 24L16 12L21 20L27 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </div>
-        <h1 class="text-base font-bold leading-tight tracking-tight">Calistenia &amp; Corrida</h1>
+        <h1 class="text-base font-bold leading-tight tracking-tight whitespace-nowrap">Calistenia &amp; Corrida</h1>
       </div>
 
-      <nav class="hidden md:grid md:grid-cols-5 flex-1 md:max-w-3xl gap-2" id="navTabsTop">
-        <button type="button" data-tab="catalog" class="active-tab w-full text-xs lg:text-sm whitespace-nowrap">Exercícios</button>
-        <button type="button" data-tab="session" class="w-full text-xs lg:text-sm whitespace-nowrap">Treinos</button>
-        <button type="button" data-tab="running" class="w-full text-xs lg:text-sm whitespace-nowrap">Corrida</button>
-        <button type="button" data-tab="timer" class="w-full text-xs lg:text-sm whitespace-nowrap">Cronómetro</button>
-        <button type="button" data-tab="history" class="w-full text-xs lg:text-sm whitespace-nowrap truncate">Histórico &amp; Perf.</button>
+      <nav class="hidden md:flex items-center gap-2 shrink-0" id="navTabsTop">
+        <button type="button" data-tab="catalog" class="active-tab px-4 whitespace-nowrap shrink-0">Exercícios</button>
+        <button type="button" data-tab="session" class="px-4 whitespace-nowrap shrink-0">Treino</button>
+        <button type="button" data-tab="timer" class="px-4 whitespace-nowrap shrink-0">Cronómetro</button>
+        <button type="button" data-tab="history" class="px-4 whitespace-nowrap shrink-0">Histórico</button>
       </nav>
     </div>
   </header>
@@ -659,10 +659,9 @@
   </main>
 
   <nav class="bottom-nav md:hidden" id="navTabsBottom" aria-label="Navegação principal">
-    <div class="mx-auto grid max-w-2xl grid-cols-5 gap-1">
+    <div class="mx-auto grid max-w-2xl grid-cols-4 gap-1">
       <button type="button" data-tab="catalog" class="active-tab"><span>Exercícios</span></button>
-      <button type="button" data-tab="session"><span>Treinos</span></button>
-      <button type="button" data-tab="running"><span>Corrida</span></button>
+      <button type="button" data-tab="session"><span>Treino</span></button>
       <button type="button" data-tab="timer"><span>Cronómetro</span></button>
       <button type="button" data-tab="history"><span>Histórico</span></button>
     </div>
@@ -748,17 +747,17 @@
           items: [
             { id: "co-upper-lower", block: "core", group: "Hollow / Crunch / Leg Raises", name: "Hollow / Crunch / Leg Raises", order: 1, difficulty: 2, description: "Flexão e elevação controlada do tronco/bacia.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Crunch / Hollow Body", "Leg Raises / Toes-to-Bar"], notes: "" },
             { id: "co-lateral", block: "core", group: "Side Plank / Wipers", name: "Side Plank / Wipers", order: 2, difficulty: 3, description: "Estabilidade e rotação controlada.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Side Plank", "Windshield Wipers / Pallof Press"], notes: "" },
-            { id: "co-lumbar", block: "core", group: "Superman / Reverse Hyper", name: "Superman / Reverse Hyper", order: 3, difficulty: 2, description: "Extensão lombar isométrica e dinâmica.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Superman / Arch Hold", "Reverse Hyper"], notes: "" }
+            { id: "co-lumbar", block: "core", category: "zone", group: "Lombar", name: "Lombar / Cadeia extensora", order: 4, tags: ["posterior"], description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: [], notes: "" },
+            { id: "mo-wrists-forearms", block: "mobility", group: "Punhos", name: "Punhos e antebraço", order: 5, tags: ["pré-treino", "solo"], description: "", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: [], notes: "" }
           ]
         },
-        mobility: {
-          label: "Mobilidade / Alongamentos",
+        running: {
+          label: "Corrida",
           items: [
-            { id: "mo-rotator-cuff", block: "mobility", group: "Manguito Rotador", name: "Manguito Rotador", order: 1, difficulty: 1, description: "Fora de Antebraço; foco em rotação e saúde do ombro.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Rotação Externa / Interna com Elástico", "Face Pull Leve com Rotação", "Cuban Press Leve"], notes: "" },
-            { id: "mo-shoulders-thoracic", block: "mobility", group: "Mobilidade Escapular & Torácica", name: "Mobilidade Escapular & Torácica", order: 2, difficulty: 1, description: "Amplitude escapular e extensão torácica.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Mobilidade Escapular", "Abertura Torácica"], notes: "" },
-            { id: "mo-hips-groin", block: "mobility", group: "90/90 & Couch Stretch", name: "90/90 & Couch Stretch", order: 3, difficulty: 2, description: "Mobilidade coxo-femoral e flexores da anca.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["90/90", "Couch Stretch", "Cossack Mobility"], notes: "" },
-            { id: "mo-posterior-running", block: "mobility", group: "Alongamento Gémeos & Isquios", name: "Alongamento Gémeos & Isquios", order: 4, difficulty: 1, description: "Recuperação de gémeos, sóleo e isquiotibiais.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Alongamento de Gémeos/Sóleo", "Isquiotibiais Dinâmico"], notes: "" },
-            { id: "mo-wrists-forearms", block: "mobility", group: "Aquecimento de Punhos", name: "Aquecimento de Punhos", order: 5, difficulty: 1, description: "Preparação articular para apoios e handstand.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Aquecimento de Punhos e Apoios"], notes: "" }
+            { id: "rn-easy-base", block: "running", group: "Base Aeróbia", name: "Corrida Contínua / Z2", order: 1, difficulty: 2, description: "Ritmo confortável e conversável para base aeróbia.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["20–30 min Z2", "45–60 min Z2", "Longão progressivo"], notes: "" },
+            { id: "rn-intervals", block: "running", group: "Intervalados", name: "Tiros / Fartlek", order: 2, difficulty: 4, description: "Estímulos de VO2 máx e economia de corrida.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["8x 400m", "6x 800m", "Fartlek 1min/1min"], notes: "" },
+            { id: "rn-tempo", block: "running", group: "Limiar", name: "Tempo Run", order: 3, difficulty: 4, description: "Ritmo sustentado no limiar anaeróbio.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["15 min ritmo alvo", "25 min ritmo alvo", "2x 12 min"], notes: "" },
+            { id: "rn-drills", block: "running", group: "Técnica", name: "Drills de Corrida", order: 4, difficulty: 2, description: "Cadência, apoio do mediopé e coordenação.", media: { type: "upload", idbKey: "", src: "", caption: "" }, auxMedia: { name: "", idbKey: "", src: "" }, levels: ["Skipping alto", "Calcanhar no glúteo", "A-Skip / B-Skip"], notes: "" }
           ]
         }
       }
